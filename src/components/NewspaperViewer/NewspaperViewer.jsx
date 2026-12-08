@@ -33,7 +33,7 @@ const HIGH_QUALITY_SCALE = 2.5
 const SITE_URL = "https://shubhodayam-bharath.vercel.app"
 
 // ==========================================================
-// HELPER
+// PDF URL HELPER
 // ==========================================================
 
 function getPdfUrl(edition) {
@@ -591,78 +591,40 @@ function NewspaperViewer({ edition }) {
   }
 
   // ========================================================
-  // OPEN PDF
+  // DOWNLOAD PDF
   // ========================================================
 
-  function viewPdf() {
+  function downloadNewspaper() {
     if (!pdfUrl) return
 
-    window.open(
-      pdfUrl,
-      "_blank",
-      "noopener,noreferrer"
-    )
+    const link = document.createElement("a")
+
+    link.href = pdfUrl
+    link.download = `${editionDate}-shubhodayam-bharath.pdf`
+    link.target = "_blank"
+    link.rel = "noopener noreferrer"
+
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
   }
 
   // ========================================================
-  // SOCIAL SHARING
+  // SHARE NEWSPAPER
   // ========================================================
-
-  function openShareWindow(url) {
-    window.open(
-      url,
-      "_blank",
-      "noopener,noreferrer,width=700,height=600"
-    )
-  }
-
-  function shareFacebook() {
-    openShareWindow(
-      `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`
-    )
-  }
-
-  function shareX() {
-    openShareWindow(
-      `https://twitter.com/intent/tweet?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent("Shubhodayam Bharath Newspaper")}`
-    )
-  }
-
-  function shareWhatsApp() {
-    openShareWindow(
-      `https://wa.me/?text=${encodeURIComponent(`Shubhodayam Bharath Newspaper ${shareUrl}`)}`
-    )
-  }
-
-  function shareLinkedIn() {
-    openShareWindow(
-      `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(shareUrl)}`
-    )
-  }
-
-  function shareTelegram() {
-    openShareWindow(
-      `https://t.me/share/url?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent("Shubhodayam Bharath Newspaper")}`
-    )
-  }
-
-  function shareEmail() {
-    window.location.href =
-      `mailto:?subject=${encodeURIComponent("Shubhodayam Bharath Newspaper")}&body=${encodeURIComponent(shareUrl)}`
-  }
 
   async function shareNewspaper() {
     try {
       if (navigator.share) {
         await navigator.share({
           title: "Shubhodayam Bharath Newspaper",
-          text: "Read today's newspaper",
+          text: `Read the ${editionDate} edition of Shubhodayam Bharath`,
           url: shareUrl,
         })
       } else if (navigator.clipboard?.writeText) {
         await navigator.clipboard.writeText(shareUrl)
 
-        setShareMessage("Newspaper link copied.")
+        setShareMessage("Newspaper link copied!")
 
         setTimeout(() => {
           setShareMessage("")
@@ -673,32 +635,9 @@ function NewspaperViewer({ edition }) {
     } catch (err) {
       if (err?.name !== "AbortError") {
         console.error("SHARE ERROR:", err)
+        setShareMessage("Unable to share newspaper.")
       }
     }
-  }
-
-  // ========================================================
-  // PRINT
-  // ========================================================
-
-  function printNewspaper() {
-    if (!pdfUrl) return
-
-    // Opens the PDF in a new tab.
-    // Use the browser's Print button to print the newspaper.
-    window.open(
-      pdfUrl,
-      "_blank",
-      "noopener,noreferrer"
-    )
-  }
-
-  // ========================================================
-  // CALENDAR
-  // ========================================================
-
-  function openCalendar() {
-    window.location.href = "/calendar"
   }
 
   // ========================================================
@@ -770,70 +709,7 @@ function NewspaperViewer({ edition }) {
 
       <div className="newspaper-heading">
         <h1>SHUBHODAYAM BHARATH</h1>
-
-        <p>
-          Newspaper Edition: {editionDate}
-        </p>
-      </div>
-
-      {/* SOCIAL SHARE BUTTONS */}
-
-      <div className="newspaper-social-bar">
-        <button
-          type="button"
-          onClick={shareFacebook}
-          className="social-button"
-        >
-          Facebook
-        </button>
-
-        <button
-          type="button"
-          onClick={shareX}
-          className="social-button"
-        >
-          X
-        </button>
-
-        <button
-          type="button"
-          onClick={shareWhatsApp}
-          className="social-button"
-        >
-          WhatsApp
-        </button>
-
-        <button
-          type="button"
-          onClick={shareLinkedIn}
-          className="social-button"
-        >
-          LinkedIn
-        </button>
-
-        <button
-          type="button"
-          onClick={shareTelegram}
-          className="social-button"
-        >
-          Telegram
-        </button>
-
-        <button
-          type="button"
-          onClick={printNewspaper}
-          className="social-button"
-        >
-          Print
-        </button>
-
-        <button
-          type="button"
-          onClick={shareEmail}
-          className="social-button"
-        >
-          Email
-        </button>
+        <p>Newspaper Edition: {editionDate}</p>
       </div>
 
       {/* ZOOM TOOLBAR */}
@@ -871,6 +747,7 @@ function NewspaperViewer({ edition }) {
         >
           Reset
         </button>
+
       </div>
 
       {/* PDF VIEWING AREA */}
@@ -889,39 +766,15 @@ function NewspaperViewer({ edition }) {
         />
       </div>
 
-      {/* SHARE MESSAGE */}
+      {/* FLOATING PAGE NAVIGATION */}
 
-      {shareMessage && (
-        <div className="newspaper-share-message">
-          {shareMessage}
-        </div>
-      )}
-
-      {/* BOTTOM TOOLBAR */}
-
-      <div className="newspaper-bottom-toolbar">
-
-        <select
-          value={currentPage}
-          onChange={selectPage}
-          className="newspaper-page-select"
-          aria-label="Select newspaper page"
-        >
-          {Array.from(
-            { length: totalPages },
-            (_, index) => index + 1
-          ).map((page) => (
-            <option key={page} value={page}>
-              Page {page}
-            </option>
-          ))}
-        </select>
+      <div className="newspaper-paper-nav">
 
         <button
           type="button"
           onClick={previousPage}
           disabled={currentPage <= 1}
-          className="bottom-nav-button"
+          className="newspaper-paper-nav-prev"
           aria-label="Previous page"
         >
           ‹
@@ -931,39 +784,81 @@ function NewspaperViewer({ edition }) {
           type="button"
           onClick={nextPage}
           disabled={currentPage >= totalPages}
-          className="bottom-nav-button"
+          className="newspaper-paper-nav-next"
           aria-label="Next page"
         >
           ›
         </button>
 
+      </div>
+
+      {/* SHARE MESSAGE */}
+
+      {shareMessage && (
+        <div className="newspaper-share-message">
+          {shareMessage}
+        </div>
+      )}
+
+      {/* PAGE INDICATOR */}
+
+      <div className="newspaper-page-indicator">
+        <label htmlFor="newspaper-page-select">
+          Page
+        </label>
+
+        <select
+          id="newspaper-page-select"
+          value={currentPage}
+          onChange={selectPage}
+          aria-label="Select newspaper page"
+        >
+          {Array.from(
+            { length: totalPages },
+            (_, index) => index + 1
+          ).map((page) => (
+            <option key={page} value={page}>
+              {page}
+            </option>
+          ))}
+        </select>
+
+        <span>of {totalPages}</span>
+      </div>
+
+      {/* MAIN ACTION BUTTONS */}
+
+      <div className="newspaper-action-bar">
+
         <button
           type="button"
-          onClick={viewPdf}
-          className="bottom-action-button view-pdf-button"
+          onClick={downloadNewspaper}
+          className="newspaper-action-button"
+          disabled={!pdfUrl}
         >
-          <span>▣</span>
-          View PDF
+          <span className="newspaper-action-icon">↓</span>
+          Download
+        </button>
+
+        <button
+          type="button"
+          onClick={shareNewspaper}
+          className="newspaper-action-button"
+        >
+          <span className="newspaper-action-icon">↗</span>
+          Share
         </button>
 
         <button
           type="button"
           onClick={openCropEditor}
+          className="newspaper-action-button"
           disabled={!pdfDocument}
-          className="bottom-action-button crop-button"
         >
-          <span>✂</span>
+          <span className="newspaper-action-icon">✂</span>
           Crop
         </button>
 
-        <button
-          type="button"
-          onClick={openCalendar}
-          className="bottom-action-button calendar-button"
-        >
-          <span>▦</span>
-          Calendar
-        </button>
       </div>
 
     </section>

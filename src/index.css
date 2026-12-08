@@ -1,5 +1,6 @@
 /* =========================================
-   GLOBAL RESET
+   SHUBHODAYAM BHARATH
+   GLOBAL STYLES
 ========================================= */
 
 * {
@@ -8,21 +9,17 @@
 
 html {
   scroll-behavior: smooth;
+  width: 100%;
 }
 
 body {
   margin: 0;
-
-  font-family:
-    Arial,
-    Helvetica,
-    sans-serif;
-
+  width: 100%;
+  min-height: 100vh;
+  font-family: Arial, Helvetica, sans-serif;
   background: #f7f6f2;
   color: #222;
-
   -webkit-font-smoothing: antialiased;
-
   overflow-x: hidden;
 }
 
@@ -33,95 +30,58 @@ textarea {
   font: inherit;
 }
 
-a {
-  text-decoration: none;
-}
-
 button {
   cursor: pointer;
 }
 
+a {
+  text-decoration: none;
+}
+
 
 /* =========================================
-   SHARED HEADER
+   HEADER
 ========================================= */
 
 .site-header {
   width: 100%;
-
   background: #ffffff;
-
   border-bottom: 1px solid #e5dfd0;
-
-  position: sticky;
-  top: 0;
-
-  z-index: 1000;
-
-  box-shadow:
-    0 2px 12px rgba(0, 0, 0, 0.05);
+  position: relative;
+  z-index: 100;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
 }
-
-
-/* =========================================
-   HEADER INNER
-========================================= */
 
 .header-inner {
   width: 92%;
   max-width: 1180px;
-
   min-height: 78px;
-
   margin: 0 auto;
-
   display: flex;
-
   align-items: center;
   justify-content: space-between;
-
   gap: 30px;
 }
 
-
-/* =========================================
-   BRAND
-========================================= */
-
 .site-brand {
   display: flex;
-
   align-items: center;
-
   min-width: 0;
-
   flex-shrink: 0;
-
   color: #1f6b3a;
 }
 
 .site-brand-text {
   display: flex;
-
   flex-direction: column;
-
   min-width: 0;
 }
 
-
-/* =========================================
-   LOGO
-========================================= */
-
 .site-logo {
   display: block;
-
   width: 210px;
-
   height: auto;
-
   max-height: 65px;
-
   object-fit: contain;
 }
 
@@ -132,203 +92,106 @@ button {
 
 .main-nav {
   display: flex;
-
   align-items: center;
   justify-content: flex-end;
-
   gap: 5px;
-
   min-width: 0;
 }
 
 .main-nav a {
   display: inline-flex;
-
   align-items: center;
   justify-content: center;
-
   padding: 10px 13px;
-
   border-radius: 8px;
-
   color: #333;
-
   font-size: 14px;
-
   font-weight: 650;
-
   white-space: nowrap;
-
-  transition:
-    background 0.2s ease,
-    color 0.2s ease,
-    transform 0.2s ease;
+  transition: background 0.2s ease, color 0.2s ease;
 }
 
-.main-nav a:hover {
-  background: #edf5ef;
-
-  color: #1f6b3a;
-}
-
-.main-nav a:active {
-  transform: scale(0.98);
-}
-
-
-/* =========================================
-   ACTIVE NAVIGATION
-========================================= */
-
+.main-nav a:hover,
 .main-nav a.active {
   background: #edf5ef;
-
   color: #1f6b3a;
+}
 
+.main-nav a.active {
   font-weight: 800;
 }
 
-
-/* =========================================
-   LANGUAGE SELECT
-========================================= */
-
 .language-select {
   min-width: 105px;
-
   padding: 9px 30px 9px 11px;
-
   border: 1px solid #d5d5d5;
-
   border-radius: 8px;
-
-  background-color: #ffffff;
-
+  background: #ffffff;
   color: #333;
-
   font-size: 13px;
-
   font-weight: 650;
-
   cursor: pointer;
-
   outline: none;
-
-  transition:
-    border-color 0.2s ease,
-    box-shadow 0.2s ease;
-}
-
-.language-select:hover {
-  border-color: #1f6b3a;
 }
 
 .language-select:focus {
   border-color: #1f6b3a;
-
-  box-shadow:
-    0 0 0 3px rgba(31, 107, 58, 0.1);
+  box-shadow: 0 0 0 3px rgba(31, 107, 58, 0.1);
 }
 
 
 /* =========================================
-   GENERAL BUTTONS
+   COMMON BUTTONS
 ========================================= */
 
 .primary-button,
 .secondary-button {
   display: inline-flex;
-
   align-items: center;
   justify-content: center;
-
   min-height: 42px;
-
   padding: 10px 18px;
-
   border-radius: 8px;
-
   font-size: 14px;
-
   font-weight: 700;
-
-  transition:
-    background 0.2s ease,
-    color 0.2s ease,
-    border-color 0.2s ease,
-    transform 0.2s ease,
-    box-shadow 0.2s ease;
+  transition: 0.2s ease;
 }
-
-
-/* =========================================
-   PRIMARY BUTTON
-========================================= */
 
 .primary-button {
   border: 1px solid #1f6b3a;
-
   background: #1f6b3a;
-
   color: #ffffff;
 }
 
 .primary-button:hover {
   background: #18562e;
-
-  transform: translateY(-1px);
-
-  box-shadow:
-    0 5px 12px rgba(31, 107, 58, 0.2);
 }
-
-
-/* =========================================
-   SECONDARY BUTTON
-========================================= */
 
 .secondary-button {
   border: 1px solid #1f6b3a;
-
   background: #ffffff;
-
   color: #1f6b3a;
 }
 
 .secondary-button:hover {
   background: #edf5ef;
-
-  transform: translateY(-1px);
 }
-
-
-/* =========================================
-   DISABLED BUTTONS
-========================================= */
 
 .primary-button:disabled,
 .secondary-button:disabled {
   opacity: 0.55;
-
   cursor: not-allowed;
-
-  transform: none;
-
-  box-shadow: none;
 }
 
 
 /* =========================================
-   BACK LINK
+   GENERAL BACK LINK
 ========================================= */
 
 .back-link {
   display: inline-block;
-
   color: #1f6b3a;
-
   font-size: 14px;
-
   font-weight: 700;
 }
 
@@ -338,102 +201,179 @@ button {
 
 
 /* =========================================
-   CALENDAR COMMON MESSAGE
+   NEWSPAPER PAGE LAYOUT
 ========================================= */
 
-.calendar-message {
-  margin-top: 25px;
+.newspaper-page {
+  width: 100%;
+  max-width: 1280px;
+  min-height: 60vh;
+  margin: 0 auto;
+  padding: 20px 24px 45px;
+  overflow: hidden;
+}
 
-  padding: 25px;
 
+/* =========================================
+   BACK TO CALENDAR
+========================================= */
+
+.newspaper-page-navigation {
+  width: 100%;
+  margin: 0 auto 18px;
+}
+
+.newspaper-page-navigation a {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #1f6b3a;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.newspaper-page-navigation a:hover {
+  text-decoration: underline;
+}
+
+
+/* =========================================
+   PREVIOUS / NEXT EDITION
+========================================= */
+
+.edition-navigation {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 15px;
+  margin: 0 auto 22px;
+  padding: 14px 18px;
   background: #ffffff;
-
   border: 1px solid #e5dfd0;
+  border-radius: 12px;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.04);
+}
 
-  border-radius: 16px;
-
-  box-shadow:
-    0 5px 20px rgba(0, 0, 0, 0.06);
-
-  color: #666;
-
+.edition-nav-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 9px 14px;
+  border: 1px solid #1f6b3a;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #1f6b3a;
+  font-size: 14px;
+  font-weight: 700;
   text-align: center;
 }
 
-.calendar-message h3 {
-  margin-top: 0;
-
-  color: #1f6b3a;
+.edition-nav-button:hover:not(.disabled) {
+  background: #edf5ef;
 }
 
-.calendar-message p {
-  color: #666;
+.edition-nav-button.disabled {
+  border-color: #e5e7eb;
+  color: #9ca3af;
+  background: #f9fafb;
+  cursor: not-allowed;
+}
 
+.current-edition {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.current-edition strong {
+  color: #1f6b3a;
+  font-size: 11px;
+  letter-spacing: 1px;
+}
+
+.current-edition span {
+  color: #333;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+
+/* =========================================
+   NEWSPAPER PAGE MESSAGES
+========================================= */
+
+.newspaper-page-message {
+  padding: 35px 20px;
+  text-align: center;
+  color: #666;
+  background: #ffffff;
+  border-radius: 12px;
+}
+
+.newspaper-page-error {
+  max-width: 650px;
+  margin: 30px auto;
+  padding: 30px 20px;
+  background: #ffffff;
+  border: 1px solid #fecaca;
+  border-radius: 14px;
+  text-align: center;
+}
+
+.newspaper-page-error h3 {
+  color: #b42318;
+}
+
+.newspaper-page-error p {
+  color: #666;
   line-height: 1.6;
 }
 
-
-/* =========================================
-   CALENDAR ERROR
-========================================= */
-
-.calendar-error {
-  margin: 20px 0;
-
-  padding: 22px 18px;
-
-  border-radius: 12px;
-
-  text-align: center;
-
-  font-weight: 600;
-
-  line-height: 1.5;
-
-  background: #fff5f5;
-
-  border: 1px solid #fecaca;
-
-  color: #b00020;
+.newspaper-page-error a {
+  display: inline-block;
+  margin-top: 12px;
+  color: #1f6b3a;
+  font-weight: 700;
 }
 
 
 /* =========================================
-   NEWSPAPER COMMON
+   NEWSPAPER VIEWER COMMON
 ========================================= */
 
 .newspaper-viewer {
   width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
 }
 
 
 /* =========================================
-   OLD / SHARED VIEWER HEADER SUPPORT
+   OLD VIEWER HEADER SUPPORT
 ========================================= */
 
 .viewer-label {
   margin: 0 0 5px;
-
   color: #777;
-
   font-size: 12px;
-
   font-weight: 800;
-
   letter-spacing: 1.5px;
 }
 
 .viewer-header h2 {
   margin: 0 0 7px;
-
   color: #1f6b3a;
 }
 
 .viewer-date {
   margin: 0;
-
   color: #777;
-
   font-size: 14px;
 }
 
@@ -444,14 +384,10 @@ button {
 
 .viewer-actions {
   display: flex;
-
   align-items: center;
   justify-content: center;
-
   gap: 10px;
-
   margin-top: 18px;
-
   flex-wrap: wrap;
 }
 
@@ -467,19 +403,14 @@ button {
 
 .viewer-empty {
   padding: 50px 20px;
-
   background: #ffffff;
-
   border: 1px solid #e5dfd0;
-
   border-radius: 16px;
-
   text-align: center;
 }
 
 .viewer-empty h2 {
   margin-top: 0;
-
   color: #1f6b3a;
 }
 
@@ -489,20 +420,79 @@ button {
 
 
 /* =========================================
+   CALENDAR MESSAGES
+========================================= */
+
+.calendar-message {
+  margin-top: 25px;
+  padding: 25px;
+  background: #ffffff;
+  border: 1px solid #e5dfd0;
+  border-radius: 16px;
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.06);
+  color: #666;
+  text-align: center;
+}
+
+.calendar-message h3 {
+  margin-top: 0;
+  color: #1f6b3a;
+}
+
+.calendar-message p {
+  color: #666;
+  line-height: 1.6;
+}
+
+.calendar-error {
+  margin: 20px 0;
+  padding: 22px 18px;
+  border-radius: 12px;
+  text-align: center;
+  font-weight: 600;
+  line-height: 1.5;
+  background: #fff5f5;
+  border: 1px solid #fecaca;
+  color: #b00020;
+}
+
+
+/* =========================================
+   LOADING
+========================================= */
+
+.newspaper-loading {
+  padding: 50px 20px;
+  text-align: center;
+}
+
+.loading-spinner {
+  width: 42px;
+  height: 42px;
+  margin: 0 auto 18px;
+  border: 4px solid #e5e7eb;
+  border-top-color: #123c69;
+  border-radius: 50%;
+  animation: newspaper-spin 0.8s linear infinite;
+}
+
+@keyframes newspaper-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+
+/* =========================================
    MOBILE HEADER
 ========================================= */
 
 @media (max-width: 900px) {
-
   .header-inner {
     width: 94%;
-
     min-height: auto;
-
     padding: 13px 0;
-
     flex-wrap: wrap;
-
     gap: 10px 15px;
   }
 
@@ -512,33 +502,69 @@ button {
 
   .site-logo {
     width: 180px;
-
     max-height: 55px;
-  }
-
-  .site-title {
-    font-size: 22px;
   }
 
   .main-nav {
     width: 100%;
-
     justify-content: center;
-
     flex-wrap: wrap;
-
     gap: 4px;
   }
 
   .main-nav a {
     padding: 8px 11px;
-
     font-size: 13px;
   }
 
   .language-select {
     padding: 8px 25px 8px 9px;
+    font-size: 12px;
+  }
+}
 
+
+/* =========================================
+   TABLET AND MOBILE NEWSPAPER PAGE
+========================================= */
+
+@media (max-width: 700px) {
+  .newspaper-page {
+    padding: 16px 12px 30px;
+  }
+
+  .newspaper-page-navigation {
+    margin-bottom: 12px;
+  }
+
+  .edition-navigation {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    padding: 12px;
+    margin-bottom: 16px;
+  }
+
+  .current-edition {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #eeeeee;
+  }
+
+  .previous-edition {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .next-edition {
+    grid-column: 2;
+    grid-row: 2;
+  }
+
+  .edition-nav-button {
+    width: 100%;
+    min-height: 42px;
+    padding: 9px 6px;
     font-size: 12px;
   }
 }
@@ -549,46 +575,30 @@ button {
 ========================================= */
 
 @media (max-width: 600px) {
-
   .header-inner {
     width: 94%;
-
     padding: 11px 0;
-
     gap: 9px;
   }
 
   .site-logo {
     width: 155px;
-
     max-height: 48px;
-  }
-
-  .site-title {
-    font-size: 19px;
-  }
-
-  .site-tagline {
-    font-size: 10px;
   }
 
   .main-nav {
     justify-content: center;
-
     gap: 3px;
   }
 
   .main-nav a {
     padding: 7px 8px;
-
     font-size: 12px;
   }
 
   .language-select {
     min-width: 90px;
-
     padding: 7px 22px 7px 8px;
-
     font-size: 11px;
   }
 
@@ -608,91 +618,54 @@ button {
 ========================================= */
 
 @media (max-width: 400px) {
-
   .site-logo {
     width: 140px;
-
     max-height: 44px;
-  }
-
-  .site-title {
-    font-size: 17px;
-  }
-
-  .site-tagline {
-    font-size: 9px;
   }
 
   .main-nav a {
     padding: 6px 7px;
-
     font-size: 11px;
   }
 
   .language-select {
     min-width: 82px;
-
     font-size: 10px;
   }
-}
 
+  .newspaper-page {
+    padding-right: 8px;
+    padding-left: 8px;
+  }
 
-/* ==========================================================
-   NEWSPAPER PAGE LOADING
-========================================================== */
+  .edition-navigation {
+    padding: 10px 8px;
+  }
 
-.newspaper-loading {
-  text-align: center;
-
-  padding: 50px 20px;
-}
-
-.loading-spinner {
-  width: 42px;
-
-  height: 42px;
-
-  margin: 0 auto 18px;
-
-  border: 4px solid #e5e7eb;
-
-  border-top-color: #123c69;
-
-  border-radius: 50%;
-
-  animation:
-    newspaper-spin
-    0.8s linear infinite;
-}
-
-@keyframes newspaper-spin {
-
-  to {
-    transform: rotate(360deg);
+  .edition-nav-button {
+    font-size: 11px;
   }
 }
 
 
-/* ==========================================================
-   GLOBAL ACCESSIBILITY
-========================================================== */
+/* =========================================
+   ACCESSIBILITY
+========================================= */
 
 button:focus-visible,
 a:focus-visible,
 select:focus-visible,
 input:focus-visible {
   outline: 3px solid rgba(31, 107, 58, 0.25);
-
   outline-offset: 2px;
 }
 
 
-/* ==========================================================
+/* =========================================
    REDUCED MOTION
-========================================================== */
+========================================= */
 
 @media (prefers-reduced-motion: reduce) {
-
   html {
     scroll-behavior: auto;
   }
@@ -701,9 +674,7 @@ input:focus-visible {
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
-
     animation-iteration-count: 1 !important;
-
     transition-duration: 0.01ms !important;
   }
 }

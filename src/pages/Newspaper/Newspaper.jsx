@@ -16,7 +16,8 @@ function Newspaper() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState("")
 
-  // Load all available editions
+  // LOAD ALL EDITIONS
+
   useEffect(() => {
     let cancelled = false
 
@@ -44,7 +45,8 @@ function Newspaper() {
     }
   }, [])
 
-  // Load selected newspaper edition
+  // LOAD SELECTED EDITION
+
   useEffect(() => {
     let cancelled = false
 
@@ -70,22 +72,24 @@ function Newspaper() {
           throw new Error("This newspaper edition is not available.")
         }
 
+        // CLOUDFLARE R2 AND SUPABASE PDF URL
+
         let pdfUrl = data.pdf_url || ""
 
         if (
           typeof data.pdf_path === "string" &&
           /^https?:\/\//i.test(data.pdf_path)
         ) {
-          // Cloudflare R2 full public URL
           pdfUrl = data.pdf_path
         } else if (data.pdf_path) {
-          // Supabase Storage path
           const { data: publicData } = supabase.storage
             .from("newspapers")
             .getPublicUrl(data.pdf_path)
 
           pdfUrl = publicData?.publicUrl || pdfUrl
         }
+
+        // SUPABASE THUMBNAIL URL
 
         const { data: thumbnailData } = supabase.storage
           .from("newspapers")
@@ -103,7 +107,8 @@ function Newspaper() {
 
         if (!cancelled) {
           setError(
-            err?.message || "Unable to load this newspaper edition."
+            err?.message ||
+              "Unable to load this newspaper edition."
           )
         }
       } finally {
@@ -120,10 +125,14 @@ function Newspaper() {
     }
   }, [date])
 
-  // SEO metadata
+  // SEO METADATA
+
   useEffect(() => {
     const title = `${SITE_NAME} – Newspaper Edition ${date || ""}`
-    const description = `Read the ${date || ""} edition of Shubhodayam Bharath Telugu and English daily newspaper online.`
+
+    const description =
+      `Read the ${date || ""} edition of Shubhodayam Bharath Telugu and English daily newspaper online.`
+
     const pageUrl = `${SITE_URL}/newspaper/${date || ""}`
 
     document.title = title
@@ -148,6 +157,7 @@ function Newspaper() {
     setMeta("property", "og:title", title)
     setMeta("property", "og:description", description)
     setMeta("property", "og:url", pageUrl)
+
     setMeta("name", "twitter:card", "summary_large_image")
     setMeta("name", "twitter:title", title)
     setMeta("name", "twitter:description", description)
@@ -165,38 +175,51 @@ function Newspaper() {
     canonical.href = pageUrl
 
     return () => {
-      document.title = `${SITE_NAME} – Daily Telugu & English Newspaper`
+      document.title =
+        `${SITE_NAME} – Daily Telugu & English Newspaper`
     }
   }, [date])
+
+  // PREVIOUS AND NEXT EDITIONS
 
   const currentIndex = editions.findIndex(
     (item) => item.date === date
   )
 
   const previousEdition =
-    currentIndex > 0 ? editions[currentIndex - 1] : null
+    currentIndex > 0
+      ? editions[currentIndex - 1]
+      : null
 
   const nextEdition =
     currentIndex >= 0 && currentIndex < editions.length - 1
       ? editions[currentIndex + 1]
       : null
 
+  // PAGE
+
   return (
     <>
       <Header />
 
       <main className="newspaper-page">
+
+        {/* BACK TO CALENDAR */}
+
         <div className="newspaper-page-navigation">
-          <Link to="/calendar">
+          <Link to="/calendar" className="calendar-back-button">
             ← Back to Calendar
           </Link>
         </div>
 
+        {/* EDITION NAVIGATION */}
+
         <div className="edition-navigation">
+
           {previousEdition ? (
             <Link
               to={`/newspaper/${previousEdition.date}`}
-              className="edition-nav-button previous-edition"
+              className="edition-nav-button"
             >
               ← Previous Edition
             </Link>
@@ -214,7 +237,7 @@ function Newspaper() {
           {nextEdition ? (
             <Link
               to={`/newspaper/${nextEdition.date}`}
-              className="edition-nav-button next-edition"
+              className="edition-nav-button"
             >
               Next Edition →
             </Link>
@@ -223,12 +246,10 @@ function Newspaper() {
               Next Edition →
             </span>
           )}
+
         </div>
 
-        <div className="newspaper-heading">
-          <h1>SHUBHODAYAM BHARATH</h1>
-          <p>Newspaper Edition: {date}</p>
-        </div>
+        {/* NEWSPAPER CONTENT */}
 
         {loading ? (
           <div className="newspaper-page-message">
@@ -238,11 +259,14 @@ function Newspaper() {
           <div className="newspaper-page-error">
             <h3>Newspaper Not Available</h3>
             <p>{error}</p>
-            <Link to="/calendar">Go to Calendar</Link>
+            <Link to="/calendar">
+              Go to Calendar
+            </Link>
           </div>
         ) : edition ? (
           <NewspaperViewer edition={edition} />
         ) : null}
+
       </main>
     </>
   )
