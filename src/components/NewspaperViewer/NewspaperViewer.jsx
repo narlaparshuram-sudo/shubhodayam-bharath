@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from "react"
 import * as pdfjsLib from "pdfjs-dist/build/pdf.mjs"
 
 import CropEditor from "./CropEditor"
-
 import "./NewspaperViewer.css"
 
 // ==========================================================
@@ -17,8 +16,7 @@ const PDF_WORKER_URL =
 const PDF_WASM_URL =
   `https://cdn.jsdelivr.net/npm/pdfjs-dist@${PDFJS_VERSION}/wasm/`
 
-pdfjsLib.GlobalWorkerOptions.workerSrc =
-  PDF_WORKER_URL
+pdfjsLib.GlobalWorkerOptions.workerSrc = PDF_WORKER_URL
 
 // ==========================================================
 // CONSTANTS
@@ -30,20 +28,17 @@ const MAX_RENDER_HEIGHT = 9000
 
 const MIN_ZOOM = 0.6
 const MAX_ZOOM = 2.5
-
 const HIGH_QUALITY_SCALE = 2.5
+
+const SITE_URL = "https://shubhodayam-bharath.vercel.app"
 
 // ==========================================================
 // HELPER
 // ==========================================================
 
 function getPdfUrl(edition) {
-  if (!edition) {
-    return ""
-  }
+  if (!edition) return ""
 
-  // R2 stores the complete public PDF URL in pdf_path.
-  // Use it directly when it is already a full URL.
   if (
     typeof edition.pdf_path === "string" &&
     /^https?:\/\//i.test(edition.pdf_path)
@@ -51,7 +46,6 @@ function getPdfUrl(edition) {
     return edition.pdf_path
   }
 
-  // Keep compatibility with older editions.
   return (
     edition.pdf_url ||
     edition.pdfUrl ||
@@ -71,38 +65,29 @@ function NewspaperViewer({ edition }) {
   const pdfRef = useRef(null)
   const renderTaskRef = useRef(null)
 
-  const [pdfDocument, setPdfDocument] =
-    useState(null)
+  const [pdfDocument, setPdfDocument] = useState(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState("")
 
-  const [loading, setLoading] =
-    useState(true)
+  const [currentPage, setCurrentPage] = useState(1)
+  const [totalPages, setTotalPages] = useState(0)
 
-  const [error, setError] =
-    useState("")
+  const [zoom, setZoom] = useState(1)
+  const [cropOpen, setCropOpen] = useState(false)
 
-  const [currentPage, setCurrentPage] =
-    useState(1)
+  const [containerSize, setContainerSize] = useState({
+    width: 0,
+    height: 0,
+  })
 
-  const [totalPages, setTotalPages] =
-    useState(0)
+  const [shareMessage, setShareMessage] = useState("")
 
-  const [zoom, setZoom] =
-    useState(1)
+  const editionDate = edition?.date || ""
+  const pdfUrl = getPdfUrl(edition)
 
-  const [cropOpen, setCropOpen] =
-    useState(false)
-
-  const [containerSize, setContainerSize] =
-    useState({
-      width: 0,
-      height: 0,
-    })
-
-  const [sharing, setSharing] =
-    useState(false)
-
-  const [shareMessage, setShareMessage] =
-    useState("")
+  const shareUrl = editionDate
+    ? `${SITE_URL}/share/${editionDate}`
+    : SITE_URL
 
   // ========================================================
   // LOAD PDF
@@ -122,67 +107,44 @@ function NewspaperViewer({ edition }) {
         setZoom(1)
 
         if (!edition) {
-          setError(
-            "Newspaper edition is not available."
-          )
-
+          setError("Newspaper edition is not available.")
           setLoading(false)
           return
         }
 
-        const pdfUrl =
-          getPdfUrl(edition)
+        const url = getPdfUrl(edition)
 
-        if (!pdfUrl) {
+        if (!url) {
           setError(
             "The PDF for this edition has not been uploaded yet."
           )
-
           setLoading(false)
           return
         }
 
-        console.log(
-          "NEWSPAPER PDF URL:",
-          pdfUrl
-        )
+        console.log("NEWSPAPER PDF URL:", url)
 
         pdfjsLib.GlobalWorkerOptions.workerSrc =
           PDF_WORKER_URL
 
-        loadingTask =
-          pdfjsLib.getDocument({
-            url: pdfUrl,
+        loadingTask = pdfjsLib.getDocument({
+          url,
+          rangeChunkSize: 65536,
+          disableAutoFetch: false,
+          disableStream: false,
+          wasmUrl: PDF_WASM_URL,
+          httpHeaders: {},
+          withCredentials: false,
+        })
 
-            rangeChunkSize: 65536,
-
-            disableAutoFetch: false,
-
-            disableStream: false,
-
-            wasmUrl: PDF_WASM_URL,
-
-            httpHeaders: {},
-
-            withCredentials: false,
-          })
-
-        const pdf =
-          await loadingTask.promise
+        const pdf = await loadingTask.promise
 
         if (cancelled) {
-          if (
-            pdf &&
-            typeof pdf.destroy ===
-              "function"
-          ) {
-            try {
-              await pdf.destroy()
-            } catch {
-              // Ignore cleanup errors.
-            }
+          try {
+            await pdf.destroy()
+          } catch {
+            // Ignore cleanup errors.
           }
-
           return
         }
 
@@ -191,41 +153,19 @@ function NewspaperViewer({ edition }) {
           pdf.numPages
         )
 
-        pdfRef.current =
-          pdf
+        pdfRef.current = pdf
 
-        setPdfDocument(
-          pdf
-        )
-
-        setTotalPages(
-          pdf.numPages
-        )
-
-        setCurrentPage(
-          1
-        )
-
-        setLoading(
-          false
-        )
+        setPdfDocument(pdf)
+        setTotalPages(pdf.numPages)
+        setCurrentPage(1)
+        setLoading(false)
       } catch (err) {
-        console.error(
-          "NEWSPAPER PDF LOAD ERROR:",
-          err
-        )
+        console.error("NEWSPAPER PDF LOAD ERROR:", err)
 
-        if (cancelled) {
-          return
-        }
+        if (cancelled) return
 
-        setPdfDocument(
-          null
-        )
-
-        setLoading(
-          false
-        )
+        setPdfDocument(null)
+        setLoading(false)
 
         setError(
           err?.message ||
@@ -239,67 +179,36 @@ function NewspaperViewer({ edition }) {
     return () => {
       cancelled = true
 
-      // ----------------------------------------------------
-      // Cancel active render
-      // ----------------------------------------------------
-
-      if (
-        renderTaskRef.current
-      ) {
+      if (renderTaskRef.current) {
         try {
           renderTaskRef.current.cancel()
         } catch {
-          // Ignore render cleanup errors.
+          // Ignore.
         }
 
-        renderTaskRef.current =
-          null
+        renderTaskRef.current = null
       }
 
-      // ----------------------------------------------------
-      // Destroy old PDF safely
-      // ----------------------------------------------------
+      const oldPdf = pdfRef.current
+      pdfRef.current = null
 
-      const oldPdf =
-        pdfRef.current
-
-      pdfRef.current =
-        null
-
-      if (
-        oldPdf &&
-        typeof oldPdf.destroy ===
-          "function"
-      ) {
+      if (oldPdf && typeof oldPdf.destroy === "function") {
         try {
-          const result =
-            oldPdf.destroy()
-
-          if (
-            result &&
-            typeof result.catch ===
-              "function"
-          ) {
-            result.catch(() => {})
-          }
+          const result = oldPdf.destroy()
+          if (result?.catch) result.catch(() => {})
         } catch {
-          // Ignore PDF cleanup errors.
+          // Ignore.
         }
       }
-
-      // ----------------------------------------------------
-      // Cancel loading task if possible
-      // ----------------------------------------------------
 
       if (
         loadingTask &&
-        typeof loadingTask.destroy ===
-          "function"
+        typeof loadingTask.destroy === "function"
       ) {
         try {
           loadingTask.destroy()
         } catch {
-          // Ignore cleanup errors.
+          // Ignore.
         }
       }
     }
@@ -310,16 +219,11 @@ function NewspaperViewer({ edition }) {
   // ========================================================
 
   useEffect(() => {
-    const element =
-      containerRef.current
-
-    if (!element) {
-      return
-    }
+    const element = containerRef.current
+    if (!element) return
 
     function updateSize() {
-      const rect =
-        element.getBoundingClientRect()
+      const rect = element.getBoundingClientRect()
 
       setContainerSize({
         width: rect.width,
@@ -329,27 +233,14 @@ function NewspaperViewer({ edition }) {
 
     updateSize()
 
-    const resizeObserver =
-      new ResizeObserver(
-        updateSize
-      )
+    const resizeObserver = new ResizeObserver(updateSize)
+    resizeObserver.observe(element)
 
-    resizeObserver.observe(
-      element
-    )
-
-    window.addEventListener(
-      "resize",
-      updateSize
-    )
+    window.addEventListener("resize", updateSize)
 
     return () => {
       resizeObserver.disconnect()
-
-      window.removeEventListener(
-        "resize",
-        updateSize
-      )
+      window.removeEventListener("resize", updateSize)
     }
   }, [])
 
@@ -358,54 +249,23 @@ function NewspaperViewer({ edition }) {
   // ========================================================
 
   function centerCanvas() {
-    const container =
-      containerRef.current
+    const container = containerRef.current
+    const canvas = canvasRef.current
 
-    const canvas =
-      canvasRef.current
+    if (!container || !canvas) return
 
-    if (
-      !container ||
-      !canvas
-    ) {
-      return
-    }
+    const left = Math.max(
+      0,
+      (container.clientWidth - canvas.clientWidth) / 2
+    )
 
-    const containerWidth =
-      container.clientWidth
+    const top = Math.max(
+      0,
+      (container.clientHeight - canvas.clientHeight) / 2
+    )
 
-    const containerHeight =
-      container.clientHeight
-
-    const canvasWidth =
-      canvas.clientWidth
-
-    const canvasHeight =
-      canvas.clientHeight
-
-    const left =
-      Math.max(
-        0,
-        (
-          containerWidth -
-          canvasWidth
-        ) / 2
-      )
-
-    const top =
-      Math.max(
-        0,
-        (
-          containerHeight -
-          canvasHeight
-        ) / 2
-      )
-
-    canvas.style.marginLeft =
-      `${left}px`
-
-    canvas.style.marginTop =
-      `${top}px`
+    canvas.style.marginLeft = `${left}px`
+    canvas.style.marginTop = `${top}px`
   }
 
   // ========================================================
@@ -416,76 +276,34 @@ function NewspaperViewer({ edition }) {
     let cancelled = false
 
     async function renderPage() {
-      const pdf =
-        pdfRef.current
+      const pdf = pdfRef.current
+      const canvas = canvasRef.current
 
-      const canvas =
-        canvasRef.current
+      if (!pdf || !canvas || !totalPages) return
 
-      if (
-        !pdf ||
-        !canvas ||
-        !totalPages
-      ) {
-        return
-      }
-
-      if (
-        currentPage < 1 ||
-        currentPage > totalPages
-      ) {
+      if (currentPage < 1 || currentPage > totalPages) {
         return
       }
 
       try {
-        // --------------------------------------------------
-        // Cancel previous render
-        // --------------------------------------------------
-
-        if (
-          renderTaskRef.current
-        ) {
+        if (renderTaskRef.current) {
           try {
             renderTaskRef.current.cancel()
           } catch {
             // Ignore.
           }
 
-          renderTaskRef.current =
-            null
+          renderTaskRef.current = null
         }
 
-        // --------------------------------------------------
-        // Get page
-        // --------------------------------------------------
+        const page = await pdf.getPage(currentPage)
 
-        const page =
-          await pdf.getPage(
-            currentPage
-          )
+        if (cancelled) return
 
-        if (cancelled) {
-          return
-        }
+        const baseViewport = page.getViewport({ scale: 1 })
 
-        // --------------------------------------------------
-        // Base viewport
-        // --------------------------------------------------
-
-        const baseViewport =
-          page.getViewport({
-            scale: 1,
-          })
-
-        const pageWidth =
-          baseViewport.width
-
-        const pageHeight =
-          baseViewport.height
-
-        // --------------------------------------------------
-        // Available display area
-        // --------------------------------------------------
+        const pageWidth = baseViewport.width
+        const pageHeight = baseViewport.height
 
         const availableWidth =
           containerSize.width > 20
@@ -497,235 +315,99 @@ function NewspaperViewer({ edition }) {
             ? containerSize.height - 20
             : window.innerHeight * 0.75
 
-        const widthScale =
-          availableWidth /
-          pageWidth
+        const widthScale = availableWidth / pageWidth
+        const heightScale = availableHeight / pageHeight
 
-        const heightScale =
-          availableHeight /
-          pageHeight
+        let fitScale = Math.min(widthScale, heightScale)
 
-        // --------------------------------------------------
-        // Fit entire newspaper page
-        // --------------------------------------------------
-
-        let fitScale =
-          Math.min(
-            widthScale,
-            heightScale
-          )
-
-        if (
-          !Number.isFinite(
-            fitScale
-          )
-        ) {
+        if (!Number.isFinite(fitScale)) {
           fitScale = 1
         }
 
-        fitScale =
-          Math.max(
-            fitScale,
-            0.1
+        fitScale = Math.max(fitScale, 0.1)
+
+        const visualScale = fitScale * zoom
+
+        let renderScale = visualScale * HIGH_QUALITY_SCALE
+
+        let renderWidth = pageWidth * renderScale
+        let renderHeight = pageHeight * renderScale
+
+        const totalPixels = renderWidth * renderHeight
+
+        if (totalPixels > MAX_RENDER_PIXELS) {
+          const reduction = Math.sqrt(
+            MAX_RENDER_PIXELS / totalPixels
           )
 
-        // --------------------------------------------------
-        // Visual scale
-        // --------------------------------------------------
-
-        const visualScale =
-          fitScale *
-          zoom
-
-        // --------------------------------------------------
-        // High quality render scale
-        // --------------------------------------------------
-
-        let renderScale =
-          visualScale *
-          HIGH_QUALITY_SCALE
-
-        let renderWidth =
-          pageWidth *
-          renderScale
-
-        let renderHeight =
-          pageHeight *
-          renderScale
-
-        // --------------------------------------------------
-        // Maximum canvas pixels
-        // --------------------------------------------------
-
-        const totalPixels =
-          renderWidth *
-          renderHeight
-
-        if (
-          totalPixels >
-          MAX_RENDER_PIXELS
-        ) {
-          const reduction =
-            Math.sqrt(
-              MAX_RENDER_PIXELS /
-                totalPixels
-            )
-
-          renderScale *=
-            reduction
-
-          renderWidth =
-            pageWidth *
-            renderScale
-
-          renderHeight =
-            pageHeight *
-            renderScale
+          renderScale *= reduction
+          renderWidth = pageWidth * renderScale
+          renderHeight = pageHeight * renderScale
         }
 
-        // --------------------------------------------------
-        // Maximum dimensions
-        // --------------------------------------------------
-
-        if (
-          renderWidth >
-          MAX_RENDER_WIDTH
-        ) {
-          renderScale *=
-            MAX_RENDER_WIDTH /
-            renderWidth
+        if (renderWidth > MAX_RENDER_WIDTH) {
+          renderScale *= MAX_RENDER_WIDTH / renderWidth
         }
 
-        if (
-          renderHeight >
-          MAX_RENDER_HEIGHT
-        ) {
-          renderScale *=
-            MAX_RENDER_HEIGHT /
-            renderHeight
+        if (renderHeight > MAX_RENDER_HEIGHT) {
+          renderScale *= MAX_RENDER_HEIGHT / renderHeight
         }
 
-        // --------------------------------------------------
-        // Display viewport
-        // --------------------------------------------------
+        const displayViewport = page.getViewport({
+          scale: visualScale,
+        })
 
-        const displayViewport =
-          page.getViewport({
-            scale:
-              visualScale,
-          })
+        const renderViewport = page.getViewport({
+          scale: renderScale,
+        })
 
-        // --------------------------------------------------
-        // Render viewport
-        // --------------------------------------------------
-
-        const renderViewport =
-          page.getViewport({
-            scale:
-              renderScale,
-          })
-
-        // --------------------------------------------------
-        // Canvas dimensions
-        // --------------------------------------------------
-
-        canvas.width =
-          Math.max(
-            1,
-            Math.floor(
-              renderViewport.width
-            )
-          )
-
-        canvas.height =
-          Math.max(
-            1,
-            Math.floor(
-              renderViewport.height
-            )
-          )
-
-        canvas.style.width =
-          `${displayViewport.width}px`
-
-        canvas.style.height =
-          `${displayViewport.height}px`
-
-        // --------------------------------------------------
-        // Canvas context
-        // --------------------------------------------------
-
-        const context =
-          canvas.getContext(
-            "2d",
-            {
-              alpha: false,
-            }
-          )
-
-        if (!context) {
-          throw new Error(
-            "Unable to create PDF canvas."
-          )
-        }
-
-        context.fillStyle =
-          "#ffffff"
-
-        context.fillRect(
-          0,
-          0,
-          canvas.width,
-          canvas.height
+        canvas.width = Math.max(
+          1,
+          Math.floor(renderViewport.width)
         )
 
-        // --------------------------------------------------
-        // Render
-        // --------------------------------------------------
+        canvas.height = Math.max(
+          1,
+          Math.floor(renderViewport.height)
+        )
 
-        const renderTask =
-          page.render({
-            canvasContext:
-              context,
+        canvas.style.width = `${displayViewport.width}px`
+        canvas.style.height = `${displayViewport.height}px`
 
-            viewport:
-              renderViewport,
+        const context = canvas.getContext("2d", {
+          alpha: false,
+        })
 
-            intent:
-              "display",
-          })
+        if (!context) {
+          throw new Error("Unable to create PDF canvas.")
+        }
 
-        renderTaskRef.current =
-          renderTask
+        context.fillStyle = "#ffffff"
+        context.fillRect(0, 0, canvas.width, canvas.height)
+
+        const renderTask = page.render({
+          canvasContext: context,
+          viewport: renderViewport,
+          intent: "display",
+        })
+
+        renderTaskRef.current = renderTask
 
         await renderTask.promise
 
-        if (cancelled) {
-          return
-        }
+        if (cancelled) return
 
-        renderTaskRef.current =
-          null
+        renderTaskRef.current = null
 
-        requestAnimationFrame(
-          () => {
-            if (!cancelled) {
-              centerCanvas()
-            }
-          }
-        )
+        requestAnimationFrame(() => {
+          if (!cancelled) centerCanvas()
+        })
       } catch (err) {
-        if (
-          err?.name ===
-          "RenderingCancelledException"
-        ) {
+        if (err?.name === "RenderingCancelledException") {
           return
         }
 
-        console.error(
-          "PDF PAGE RENDER ERROR:",
-          err
-        )
+        console.error("PDF PAGE RENDER ERROR:", err)
 
         if (!cancelled) {
           setError(
@@ -741,17 +423,14 @@ function NewspaperViewer({ edition }) {
     return () => {
       cancelled = true
 
-      if (
-        renderTaskRef.current
-      ) {
+      if (renderTaskRef.current) {
         try {
           renderTaskRef.current.cancel()
         } catch {
           // Ignore.
         }
 
-        renderTaskRef.current =
-          null
+        renderTaskRef.current = null
       }
     }
   }, [
@@ -768,23 +447,23 @@ function NewspaperViewer({ edition }) {
   // ========================================================
 
   function previousPage() {
-    setCurrentPage(
-      (page) =>
-        Math.max(
-          1,
-          page - 1
-        )
-    )
+    setCurrentPage((page) => Math.max(1, page - 1))
   }
 
   function nextPage() {
-    setCurrentPage(
-      (page) =>
-        Math.min(
-          totalPages,
-          page + 1
-        )
+    setCurrentPage((page) =>
+      Math.min(totalPages, page + 1)
     )
+  }
+
+  function selectPage(event) {
+    const page = Number(event.target.value)
+
+    if (Number.isInteger(page)) {
+      setCurrentPage(
+        Math.min(totalPages, Math.max(1, page))
+      )
+    }
   }
 
   // ========================================================
@@ -792,149 +471,74 @@ function NewspaperViewer({ edition }) {
   // ========================================================
 
   useEffect(() => {
-    function handleKeyDown(
-      event
-    ) {
-      if (cropOpen) {
-        return
-      }
+    function handleKeyDown(event) {
+      if (cropOpen) return
 
-      if (
-        event.key ===
-        "ArrowLeft"
-      ) {
-        previousPage()
-      }
-
-      if (
-        event.key ===
-        "ArrowRight"
-      ) {
-        nextPage()
-      }
+      if (event.key === "ArrowLeft") previousPage()
+      if (event.key === "ArrowRight") nextPage()
     }
 
-    window.addEventListener(
-      "keydown",
-      handleKeyDown
-    )
+    window.addEventListener("keydown", handleKeyDown)
 
     return () => {
-      window.removeEventListener(
-        "keydown",
-        handleKeyDown
-      )
+      window.removeEventListener("keydown", handleKeyDown)
     }
-  }, [
-    cropOpen,
-    totalPages,
-  ])
+  }, [cropOpen, totalPages])
 
   // ========================================================
   // TOUCH PINCH ZOOM
   // ========================================================
 
-  const touchStartDistanceRef =
-    useRef(null)
+  const touchStartDistanceRef = useRef(null)
+  const touchStartZoomRef = useRef(1)
 
-  const touchStartZoomRef =
-    useRef(1)
+  function getTouchDistance(touch1, touch2) {
+    const dx = touch1.clientX - touch2.clientX
+    const dy = touch1.clientY - touch2.clientY
 
-  function getTouchDistance(
-    touch1,
-    touch2
-  ) {
-    const dx =
-      touch1.clientX -
-      touch2.clientX
-
-    const dy =
-      touch1.clientY -
-      touch2.clientY
-
-    return Math.sqrt(
-      dx * dx +
-        dy * dy
-    )
+    return Math.sqrt(dx * dx + dy * dy)
   }
 
-  function handleTouchStart(
-    event
-  ) {
-    if (
-      event.touches.length !==
-      2
-    ) {
-      return
-    }
+  function handleTouchStart(event) {
+    if (event.touches.length !== 2) return
 
-    const distance =
-      getTouchDistance(
-        event.touches[0],
-        event.touches[1]
-      )
-
-    touchStartDistanceRef.current =
-      distance
-
-    touchStartZoomRef.current =
-      zoom
-  }
-
-  function handleTouchMove(
-    event
-  ) {
-    if (
-      event.touches.length !==
-      2
-    ) {
-      return
-    }
-
-    const startDistance =
-      touchStartDistanceRef.current
-
-    if (!startDistance) {
-      return
-    }
-
-    const currentDistance =
-      getTouchDistance(
-        event.touches[0],
-        event.touches[1]
-      )
-
-    if (!currentDistance) {
-      return
-    }
-
-    const ratio =
-      currentDistance /
-      startDistance
-
-    const newZoom =
-      touchStartZoomRef.current *
-      ratio
-
-    const clampedZoom =
-      Math.min(
-        MAX_ZOOM,
-        Math.max(
-          MIN_ZOOM,
-          newZoom
-        )
-      )
-
-    setZoom(
-      clampedZoom
+    touchStartDistanceRef.current = getTouchDistance(
+      event.touches[0],
+      event.touches[1]
     )
 
+    touchStartZoomRef.current = zoom
+  }
+
+  function handleTouchMove(event) {
+    if (event.touches.length !== 2) return
+
+    const startDistance = touchStartDistanceRef.current
+
+    if (!startDistance) return
+
+    const currentDistance = getTouchDistance(
+      event.touches[0],
+      event.touches[1]
+    )
+
+    if (!currentDistance) return
+
+    const ratio = currentDistance / startDistance
+
+    const newZoom = touchStartZoomRef.current * ratio
+
+    const clampedZoom = Math.min(
+      MAX_ZOOM,
+      Math.max(MIN_ZOOM, newZoom)
+    )
+
+    setZoom(clampedZoom)
     event.preventDefault()
   }
 
   function handleTouchEnd() {
-    touchStartDistanceRef.current =
-      null
+    touchStartDistanceRef.current = null
   }
 
   // ========================================================
@@ -942,19 +546,13 @@ function NewspaperViewer({ edition }) {
   // ========================================================
 
   function openCropEditor() {
-    if (!pdfDocument) {
-      return
+    if (pdfDocument) {
+      setCropOpen(true)
     }
-
-    setCropOpen(
-      true
-    )
   }
 
   function closeCropEditor() {
-    setCropOpen(
-      false
-    )
+    setCropOpen(false)
   }
 
   // ========================================================
@@ -963,195 +561,144 @@ function NewspaperViewer({ edition }) {
 
   function resetView() {
     setZoom(1)
-
     setCurrentPage(1)
 
-    requestAnimationFrame(
-      () => {
-        centerCanvas()
-      }
-    )
+    requestAnimationFrame(() => {
+      centerCanvas()
+    })
   }
 
   // ========================================================
-  // DOWNLOAD NEWSPAPER
+  // ZOOM CONTROLS
   // ========================================================
 
-  function downloadNewspaper() {
-    const pdfUrl =
-      getPdfUrl(edition)
-
-    if (!pdfUrl) {
-      return
-    }
-
-    const editionDate =
-      edition?.date ||
-      "newspaper"
-
-    const fileName =
-      `${editionDate}-shubhodayam-bharath.pdf`
-
-    const link =
-      document.createElement(
-        "a"
+  function zoomOut() {
+    setZoom((value) =>
+      Math.max(
+        MIN_ZOOM,
+        Number((value - 0.1).toFixed(2))
       )
-
-    link.href =
-      pdfUrl
-
-    link.download =
-      fileName
-
-    link.target =
-      "_blank"
-
-    link.rel =
-      "noopener noreferrer"
-
-    document.body.appendChild(
-      link
     )
+  }
 
-    link.click()
-
-    document.body.removeChild(
-      link
+  function zoomIn() {
+    setZoom((value) =>
+      Math.min(
+        MAX_ZOOM,
+        Number((value + 0.1).toFixed(2))
+      )
     )
   }
 
   // ========================================================
-  // SHARE NEWSPAPER
+  // OPEN PDF
   // ========================================================
+
+  function viewPdf() {
+    if (!pdfUrl) return
+
+    window.open(
+      pdfUrl,
+      "_blank",
+      "noopener,noreferrer"
+    )
+  }
+
+  // ========================================================
+  // SOCIAL SHARING
+  // ========================================================
+
+  function openShareWindow(url) {
+    window.open(
+      url,
+      "_blank",
+      "noopener,noreferrer,width=700,height=600"
+    )
+  }
+
+  function shareFacebook() {
+    openShareWindow(
+      `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`
+    )
+  }
+
+  function shareX() {
+    openShareWindow(
+      `https://twitter.com/intent/tweet?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent("Shubhodayam Bharath Newspaper")}`
+    )
+  }
+
+  function shareWhatsApp() {
+    openShareWindow(
+      `https://wa.me/?text=${encodeURIComponent(`Shubhodayam Bharath Newspaper ${shareUrl}`)}`
+    )
+  }
+
+  function shareLinkedIn() {
+    openShareWindow(
+      `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(shareUrl)}`
+    )
+  }
+
+  function shareTelegram() {
+    openShareWindow(
+      `https://t.me/share/url?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent("Shubhodayam Bharath Newspaper")}`
+    )
+  }
+
+  function shareEmail() {
+    window.location.href =
+      `mailto:?subject=${encodeURIComponent("Shubhodayam Bharath Newspaper")}&body=${encodeURIComponent(shareUrl)}`
+  }
 
   async function shareNewspaper() {
-    if (!edition) {
-      return
-    }
-
-    const editionDate =
-      edition?.date ||
-      ""
-
-    if (!editionDate) {
-      return
-    }
-
-    // IMPORTANT:
-    // Share the Vercel server-side preview URL,
-    // NOT the direct PDF URL.
-    //
-    // WhatsApp/Facebook can read the Open Graph
-    // thumbnail from /api/share before React loads.
-
-    const shareUrl =
-      `https://shubhodayam-bharath.vercel.app/share/${editionDate}`
-
-    const title =
-      `Shubhodayam Bharath – Newspaper Edition ${editionDate}`
-
-    const text =
-      "Shubhodayam Bharath – Daily Telugu & English Newspaper"
-
     try {
-      setSharing(true)
-      setShareMessage("")
-
-      // ----------------------------------------------------
-      // Native mobile share
-      // ----------------------------------------------------
-
-      if (
-        navigator.share
-      ) {
+      if (navigator.share) {
         await navigator.share({
-          title,
-          text,
+          title: "Shubhodayam Bharath Newspaper",
+          text: "Read today's newspaper",
           url: shareUrl,
         })
+      } else if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(shareUrl)
 
-        return
-      }
-
-      // ----------------------------------------------------
-      // Clipboard fallback
-      // ----------------------------------------------------
-
-      if (
-        navigator.clipboard &&
-        typeof navigator.clipboard.writeText ===
-          "function"
-      ) {
-        await navigator.clipboard.writeText(
-          shareUrl
-        )
-
-        setShareMessage(
-          "Newspaper link copied."
-        )
+        setShareMessage("Newspaper link copied.")
 
         setTimeout(() => {
           setShareMessage("")
         }, 2500)
-
-        return
+      } else {
+        window.prompt("Copy newspaper link:", shareUrl)
       }
-
-      // ----------------------------------------------------
-      // Older browser fallback
-      // ----------------------------------------------------
-
-      window.prompt(
-        "Copy newspaper link:",
-        shareUrl
-      )
     } catch (err) {
-      // User cancelling native share is not an error
-
-      if (
-        err?.name ===
-        "AbortError"
-      ) {
-        return
+      if (err?.name !== "AbortError") {
+        console.error("SHARE ERROR:", err)
       }
-
-      console.error(
-        "SHARE ERROR:",
-        err
-      )
-
-      // Try clipboard if native sharing fails
-
-      try {
-        if (
-          navigator.clipboard &&
-          typeof navigator.clipboard.writeText ===
-            "function"
-        ) {
-          await navigator.clipboard.writeText(
-            shareUrl
-          )
-
-          setShareMessage(
-            "Newspaper link copied."
-          )
-
-          setTimeout(() => {
-            setShareMessage("")
-          }, 2500)
-        } else {
-          setShareMessage(
-            "Unable to share the newspaper."
-          )
-        }
-      } catch {
-        setShareMessage(
-          "Unable to share the newspaper."
-        )
-      }
-    } finally {
-      setSharing(false)
     }
+  }
+
+  // ========================================================
+  // PRINT
+  // ========================================================
+
+  function printNewspaper() {
+    if (!pdfUrl) return
+
+    // Opens the PDF in a new tab.
+    // Use the browser's Print button to print the newspaper.
+    window.open(
+      pdfUrl,
+      "_blank",
+      "noopener,noreferrer"
+    )
+  }
+
+  // ========================================================
+  // CALENDAR
+  // ========================================================
+
+  function openCalendar() {
+    window.location.href = "/calendar"
   }
 
   // ========================================================
@@ -1163,14 +710,8 @@ function NewspaperViewer({ edition }) {
       <section className="newspaper-viewer">
         <div className="newspaper-viewer-loading">
           <div className="newspaper-spinner"></div>
-
-          <h3>
-            Loading newspaper...
-          </h3>
-
-          <p>
-            Shubhodayam Bharath
-          </p>
+          <h3>Loading newspaper...</h3>
+          <p>Shubhodayam Bharath</p>
         </div>
       </section>
     )
@@ -1184,23 +725,15 @@ function NewspaperViewer({ edition }) {
     return (
       <section className="newspaper-viewer">
         <div className="newspaper-viewer-error">
-          <div className="newspaper-error-icon">
-            !
-          </div>
+          <div className="newspaper-error-icon">!</div>
 
-          <h3>
-            Unable to load newspaper
-          </h3>
+          <h3>Unable to load newspaper</h3>
 
-          <p>
-            {error}
-          </p>
+          <p>{error}</p>
 
           <button
             type="button"
-            onClick={() =>
-              window.location.reload()
-            }
+            onClick={() => window.location.reload()}
             className="newspaper-retry-button"
           >
             Try Again
@@ -1217,21 +750,11 @@ function NewspaperViewer({ edition }) {
   if (cropOpen) {
     return (
       <CropEditor
-        pdfDocument={
-          pdfDocument
-        }
-        pdf={
-          pdfDocument
-        }
-        edition={
-          edition
-        }
-        pageNumber={
-          currentPage
-        }
-        onClose={
-          closeCropEditor
-        }
+        pdfDocument={pdfDocument}
+        pdf={pdfDocument}
+        edition={edition}
+        pageNumber={currentPage}
+        onClose={closeCropEditor}
       />
     )
   }
@@ -1241,286 +764,208 @@ function NewspaperViewer({ edition }) {
   // ========================================================
 
   return (
-    <section
-      className="newspaper-viewer"
-      style={{
-        paddingBottom:
-          "max(16px, env(safe-area-inset-bottom))",
-      }}
-    >
-      {/* ====================================================
-          TOP TOOLBAR
-      ==================================================== */}
+    <section className="newspaper-viewer">
 
-      <div className="newspaper-toolbar">
+      {/* NEWSPAPER HEADING */}
 
-        {/* ZOOM OUT */}
+      <div className="newspaper-heading">
+        <h1>SHUBHODAYAM BHARATH</h1>
+
+        <p>
+          Newspaper Edition: {editionDate}
+        </p>
+      </div>
+
+      {/* SOCIAL SHARE BUTTONS */}
+
+      <div className="newspaper-social-bar">
+        <button
+          type="button"
+          onClick={shareFacebook}
+          className="social-button"
+        >
+          Facebook
+        </button>
 
         <button
           type="button"
-          onClick={() =>
-            setZoom(
-              (value) =>
-                Math.max(
-                  MIN_ZOOM,
-                  Number(
-                    (
-                      value - 0.1
-                    ).toFixed(2)
-                  )
-                )
-            )
-          }
-          disabled={
-            zoom <= MIN_ZOOM
-          }
+          onClick={shareX}
+          className="social-button"
+        >
+          X
+        </button>
+
+        <button
+          type="button"
+          onClick={shareWhatsApp}
+          className="social-button"
+        >
+          WhatsApp
+        </button>
+
+        <button
+          type="button"
+          onClick={shareLinkedIn}
+          className="social-button"
+        >
+          LinkedIn
+        </button>
+
+        <button
+          type="button"
+          onClick={shareTelegram}
+          className="social-button"
+        >
+          Telegram
+        </button>
+
+        <button
+          type="button"
+          onClick={printNewspaper}
+          className="social-button"
+        >
+          Print
+        </button>
+
+        <button
+          type="button"
+          onClick={shareEmail}
+          className="social-button"
+        >
+          Email
+        </button>
+      </div>
+
+      {/* ZOOM TOOLBAR */}
+
+      <div className="newspaper-toolbar">
+
+        <button
+          type="button"
+          onClick={zoomOut}
+          disabled={zoom <= MIN_ZOOM}
           className="viewer-nav-button"
           aria-label="Zoom out"
         >
           −
         </button>
 
-        {/* PAGE */}
-
         <div className="viewer-page-info">
-          <span>
-            Page{" "}
-            {currentPage}
-          </span>
-
-          <span className="viewer-page-separator">
-            /
-          </span>
-
-          <span>
-            {totalPages}
-          </span>
+          Page {currentPage} / {totalPages}
         </div>
-
-        {/* ZOOM IN */}
 
         <button
           type="button"
-          onClick={() =>
-            setZoom(
-              (value) =>
-                Math.min(
-                  MAX_ZOOM,
-                  Number(
-                    (
-                      value + 0.1
-                    ).toFixed(2)
-                  )
-                )
-            )
-          }
-          disabled={
-            zoom >= MAX_ZOOM
-          }
+          onClick={zoomIn}
+          disabled={zoom >= MAX_ZOOM}
           className="viewer-nav-button"
           aria-label="Zoom in"
         >
           +
         </button>
 
-        {/* RESET */}
-
         <button
           type="button"
-          onClick={
-            resetView
-          }
+          onClick={resetView}
           className="viewer-reset-button"
         >
           Reset
         </button>
       </div>
 
-      {/* ====================================================
-          NEWSPAPER AREA
-      ==================================================== */}
+      {/* PDF VIEWING AREA */}
 
       <div
-        ref={
-          containerRef
-        }
+        ref={containerRef}
         className="newspaper-pdf-container"
-        onTouchStart={
-          handleTouchStart
-        }
-        onTouchMove={
-          handleTouchMove
-        }
-        onTouchEnd={
-          handleTouchEnd
-        }
-        onTouchCancel={
-          handleTouchEnd
-        }
-        style={{
-          position:
-            "relative",
-        }}
+        onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
+        onTouchEnd={handleTouchEnd}
+        onTouchCancel={handleTouchEnd}
       >
-        {/* --------------------------------------------------
-            PDF
-        -------------------------------------------------- */}
-
         <canvas
-          ref={
-            canvasRef
-          }
+          ref={canvasRef}
           className="newspaper-pdf-canvas"
         />
-
-        {/* ==================================================
-            PREVIOUS BUTTON ON PAPER
-        ================================================== */}
-
-        <button
-          type="button"
-          onClick={
-            previousPage
-          }
-          disabled={
-            currentPage <= 1
-          }
-          aria-label="Previous newspaper page"
-          className="newspaper-paper-nav newspaper-paper-nav-prev"
-        >
-          <span className="paper-nav-arrow">
-            ←
-          </span>
-
-          <span className="paper-nav-text">
-            Previous
-          </span>
-        </button>
-
-        {/* ==================================================
-            NEXT BUTTON ON PAPER
-        ================================================== */}
-
-        <button
-          type="button"
-          onClick={
-            nextPage
-          }
-          disabled={
-            currentPage >=
-            totalPages
-          }
-          aria-label="Next newspaper page"
-          className="newspaper-paper-nav newspaper-paper-nav-next"
-        >
-          <span className="paper-nav-text">
-            Next
-          </span>
-
-          <span className="paper-nav-arrow">
-            →
-          </span>
-        </button>
       </div>
 
-      {/* ====================================================
-          SHARE MESSAGE
-      ==================================================== */}
+      {/* SHARE MESSAGE */}
 
       {shareMessage && (
-        <div
-          className="newspaper-share-message"
-        >
+        <div className="newspaper-share-message">
           {shareMessage}
         </div>
       )}
 
-      {/* ====================================================
-          ACTION BUTTONS
-      ==================================================== */}
+      {/* BOTTOM TOOLBAR */}
 
-      <div className="newspaper-action-bar">
+      <div className="newspaper-bottom-toolbar">
 
-        {/* DOWNLOAD */}
+        <select
+          value={currentPage}
+          onChange={selectPage}
+          className="newspaper-page-select"
+          aria-label="Select newspaper page"
+        >
+          {Array.from(
+            { length: totalPages },
+            (_, index) => index + 1
+          ).map((page) => (
+            <option key={page} value={page}>
+              Page {page}
+            </option>
+          ))}
+        </select>
 
         <button
           type="button"
-          onClick={
-            downloadNewspaper
-          }
-          disabled={
-            !pdfDocument
-          }
-          className="newspaper-action-button"
-          aria-label="Download newspaper"
+          onClick={previousPage}
+          disabled={currentPage <= 1}
+          className="bottom-nav-button"
+          aria-label="Previous page"
         >
-          <span className="newspaper-action-icon">
-            ↓
-          </span>
-
-          <span>
-            Download
-          </span>
+          ‹
         </button>
 
-        {/* SHARE */}
-
         <button
           type="button"
-          onClick={
-            shareNewspaper
-          }
-          disabled={
-            !pdfDocument ||
-            sharing
-          }
-          className="newspaper-action-button"
-          aria-label="Share newspaper"
+          onClick={nextPage}
+          disabled={currentPage >= totalPages}
+          className="bottom-nav-button"
+          aria-label="Next page"
         >
-          <span className="newspaper-action-icon">
-            ↗
-          </span>
-
-          <span>
-            {sharing
-              ? "Sharing..."
-              : "Share"}
-          </span>
+          ›
         </button>
 
-        {/* CROP */}
+        <button
+          type="button"
+          onClick={viewPdf}
+          className="bottom-action-button view-pdf-button"
+        >
+          <span>▣</span>
+          View PDF
+        </button>
 
         <button
           type="button"
-          onClick={
-            openCropEditor
-          }
-          disabled={
-            !pdfDocument
-          }
-          className="newspaper-action-button"
-          aria-label="Crop newspaper"
+          onClick={openCropEditor}
+          disabled={!pdfDocument}
+          className="bottom-action-button crop-button"
         >
-          <span className="newspaper-action-icon">
-            ⛶
-          </span>
+          <span>✂</span>
+          Crop
+        </button>
 
-          <span>
-            Crop
-          </span>
+        <button
+          type="button"
+          onClick={openCalendar}
+          className="bottom-action-button calendar-button"
+        >
+          <span>▦</span>
+          Calendar
         </button>
       </div>
 
-      {/* ====================================================
-          PAGE INDICATOR
-      ==================================================== */}
-
-      <div className="newspaper-page-indicator">
-        Page{" "}
-        {currentPage}{" "}
-        of{" "}
-        {totalPages}
-      </div>
     </section>
   )
 }

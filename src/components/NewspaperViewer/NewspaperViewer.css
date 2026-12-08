@@ -1,6 +1,5 @@
 /* =========================================================
-   SHUBHODAYAM BHARATH
-   NEWSPAPER VIEWER
+   SHUBHODAYAM BHARATH - NEWSPAPER VIEWER
    ========================================================= */
 
 .newspaper-viewer {
@@ -8,9 +7,68 @@
   max-width: 1200px;
   margin: 0 auto;
   padding: 18px;
+  padding-bottom: 24px;
   box-sizing: border-box;
+  color: #1f2937;
 }
 
+/* =========================================================
+   HEADING
+   ========================================================= */
+
+.newspaper-heading {
+  text-align: center;
+  margin: 4px 0 18px;
+}
+
+.newspaper-heading h1 {
+  margin: 0;
+  color: #244d3b;
+  font-size: 25px;
+  font-weight: 900;
+  letter-spacing: 0.7px;
+}
+
+.newspaper-heading p {
+  margin: 5px 0 0;
+  color: #6b7280;
+  font-size: 13px;
+}
+
+/* =========================================================
+   SOCIAL SHARE BAR
+   ========================================================= */
+
+.newspaper-social-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 auto 14px;
+}
+
+.social-button {
+  min-height: 36px;
+  padding: 7px 13px;
+  border: 1px solid #dce2e7;
+  border-radius: 7px;
+  background: #ffffff;
+  color: #374151;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.social-button:hover {
+  background: #f0f5f2;
+  transform: translateY(-1px);
+}
+
+.social-button:active {
+  transform: scale(0.97);
+}
 
 /* =========================================================
    LOADING
@@ -18,55 +76,37 @@
 
 .newspaper-viewer-loading {
   min-height: 420px;
-
   display: flex;
   flex-direction: column;
-
   align-items: center;
   justify-content: center;
-
   padding: 40px 20px;
-
   background: #ffffff;
-
   border: 1px solid #e5e7eb;
   border-radius: 16px;
-
   text-align: center;
-
-  box-shadow:
-    0 8px 30px rgba(0, 0, 0, 0.07);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.07);
 }
 
 .newspaper-viewer-loading h3 {
   margin: 18px 0 6px;
-
   color: #111827;
-
   font-size: 20px;
 }
 
 .newspaper-viewer-loading p {
   margin: 0;
-
   color: #6b7280;
-
   font-size: 14px;
 }
 
 .newspaper-spinner {
   width: 42px;
   height: 42px;
-
   border: 4px solid #e5e7eb;
-
   border-top-color: #1f8f4d;
-
   border-radius: 50%;
-
-  animation:
-    newspaper-viewer-spin
-    0.8s linear infinite;
+  animation: newspaper-viewer-spin 0.8s linear infinite;
 }
 
 @keyframes newspaper-viewer-spin {
@@ -75,288 +115,162 @@
   }
 }
 
-
 /* =========================================================
    ERROR
    ========================================================= */
 
 .newspaper-viewer-error {
   min-height: 420px;
-
   display: flex;
   flex-direction: column;
-
   align-items: center;
   justify-content: center;
-
   padding: 40px 20px;
-
   background: #ffffff;
-
   border: 1px solid #fecaca;
   border-radius: 16px;
-
   text-align: center;
-
-  box-shadow:
-    0 8px 30px rgba(0, 0, 0, 0.06);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.06);
 }
 
 .newspaper-error-icon {
   width: 52px;
   height: 52px;
-
   display: flex;
-
   align-items: center;
   justify-content: center;
-
   border-radius: 50%;
-
   background: #fff1f2;
-
   color: #b00020;
-
   font-size: 28px;
   font-weight: 800;
 }
 
 .newspaper-viewer-error h3 {
   margin: 16px 0 8px;
-
   color: #991b1b;
-
   font-size: 20px;
 }
 
 .newspaper-viewer-error p {
   max-width: 700px;
-
   margin: 0 0 20px;
-
   color: #6b7280;
-
   line-height: 1.6;
-
   word-break: break-word;
 }
 
 .newspaper-retry-button {
   min-height: 44px;
-
   padding: 10px 22px;
-
   border: none;
   border-radius: 9px;
-
   background: #1f8f4d;
-
   color: #ffffff;
-
   font-size: 14px;
   font-weight: 700;
-
   cursor: pointer;
-
-  transition:
-    background 0.2s ease,
-    transform 0.15s ease;
 }
 
 .newspaper-retry-button:hover {
   background: #18743e;
-
-  transform: translateY(-1px);
 }
-
-.newspaper-retry-button:active {
-  transform: translateY(0);
-}
-
 
 /* =========================================================
-   TOP TOOLBAR
+   ZOOM TOOLBAR
    ========================================================= */
 
 .newspaper-toolbar {
   width: 100%;
-
+  min-height: 54px;
   display: flex;
-
   align-items: center;
   justify-content: center;
-
   gap: 10px;
-
-  margin-bottom: 12px;
-
-  padding: 9px;
-
+  margin-bottom: 10px;
+  padding: 8px;
   background: #ffffff;
-
   border: 1px solid #e5e7eb;
-
   border-radius: 12px;
-
-  box-shadow:
-    0 4px 18px rgba(0, 0, 0, 0.055);
-
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.055);
   box-sizing: border-box;
 }
 
 .viewer-page-info {
-  min-width: 96px;
-
+  min-width: 90px;
   display: flex;
-
   align-items: center;
   justify-content: center;
-
-  gap: 5px;
-
   padding: 8px 10px;
-
   color: #111827;
-
   font-size: 14px;
   font-weight: 800;
-
   white-space: nowrap;
 }
 
-.viewer-page-separator {
-  color: #9ca3af;
-}
-
-
-/* =========================================================
-   TOP TOOLBAR BUTTONS
-   ========================================================= */
-
 .viewer-nav-button,
 .viewer-reset-button {
-  min-height: 42px;
-
+  min-height: 40px;
   border-radius: 9px;
-
   font-size: 14px;
   font-weight: 800;
-
   cursor: pointer;
-
-  -webkit-tap-highlight-color: transparent;
-
-  transition:
-    background 0.15s ease,
-    transform 0.15s ease,
-    opacity 0.15s ease,
-    box-shadow 0.15s ease;
+  transition: background 0.15s ease, transform 0.15s ease;
 }
 
 .viewer-nav-button {
-  width: 44px;
-
+  width: 42px;
   border: 1px solid #1f8f4d;
-
   background: #1f8f4d;
-
   color: #ffffff;
-
   font-size: 23px;
-
   line-height: 1;
 }
 
 .viewer-nav-button:hover:not(:disabled) {
   background: #18743e;
-
-  box-shadow:
-    0 4px 10px rgba(31, 143, 77, 0.2);
-
-  transform: translateY(-1px);
-}
-
-.viewer-nav-button:active:not(:disabled) {
-  transform: scale(0.96);
 }
 
 .viewer-nav-button:disabled {
   background: #edf0f2;
-
   border-color: #dfe4e8;
-
   color: #9ca3af;
-
   cursor: not-allowed;
-
-  opacity: 0.75;
 }
 
 .viewer-reset-button {
-  min-width: 72px;
-
+  min-width: 70px;
   padding: 8px 14px;
-
   border: 1px solid #d1d5db;
-
   background: #ffffff;
-
   color: #374151;
 }
 
 .viewer-reset-button:hover {
   background: #f3f4f6;
-
-  transform: translateY(-1px);
 }
-
-.viewer-reset-button:active {
-  transform: scale(0.97);
-}
-
 
 /* =========================================================
-   PDF CONTAINER
+   PDF VIEWING AREA
    ========================================================= */
 
 .newspaper-pdf-container {
   position: relative;
-
   width: 100%;
-
-  height: 78vh;
-
+  height: 76vh;
   min-height: 500px;
-
   overflow: auto;
-
   display: block;
-
-  background:
-    linear-gradient(
-      135deg,
-      #eceef0 0%,
-      #e5e7e9 100%
-    );
-
+  background: linear-gradient(135deg, #eceef0, #e5e7e9);
   border: 1px solid #d7dce1;
-
-  border-radius: 14px;
-
-  box-shadow:
-    0 8px 28px rgba(0, 0, 0, 0.10);
-
+  border-radius: 12px;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.10);
   box-sizing: border-box;
-
   -webkit-overflow-scrolling: touch;
-
   touch-action: pan-x pan-y;
-
   overscroll-behavior: contain;
-
   scrollbar-width: thin;
 }
-
 
 /* =========================================================
    PDF CANVAS
@@ -364,140 +278,16 @@
 
 .newspaper-pdf-canvas {
   display: block;
-
   width: auto;
   height: auto;
-
   max-width: none;
-
   background: #ffffff;
-
-  box-shadow:
-    0 5px 22px rgba(0, 0, 0, 0.18);
-
+  box-shadow: 0 5px 22px rgba(0, 0, 0, 0.18);
   user-select: none;
-
   -webkit-user-select: none;
-
   -webkit-touch-callout: none;
-
   flex-shrink: 0;
 }
-
-
-/* =========================================================
-   PREVIOUS / NEXT BUTTONS
-   ON THE NEWSPAPER
-   ========================================================= */
-
-.newspaper-paper-nav {
-  position: absolute;
-
-  bottom: 18px;
-
-  z-index: 20;
-
-  min-height: 42px;
-
-  display: inline-flex;
-
-  align-items: center;
-  justify-content: center;
-
-  gap: 5px;
-
-  padding: 8px 13px;
-
-  border: 1px solid
-    rgba(255, 255, 255, 0.55);
-
-  border-radius: 9px;
-
-  background:
-    rgba(17, 24, 39, 0.76);
-
-  color: #ffffff;
-
-  font-size: 13px;
-  font-weight: 800;
-
-  box-shadow:
-    0 4px 14px rgba(0, 0, 0, 0.22);
-
-  backdrop-filter:
-    blur(5px);
-
-  -webkit-backdrop-filter:
-    blur(5px);
-
-  cursor: pointer;
-
-  -webkit-tap-highlight-color: transparent;
-
-  transition:
-    background 0.15s ease,
-    transform 0.15s ease,
-    opacity 0.15s ease;
-}
-
-
-/* PREVIOUS */
-
-.newspaper-paper-nav-prev {
-  left: 18px;
-}
-
-
-/* NEXT */
-
-.newspaper-paper-nav-next {
-  right: 18px;
-}
-
-
-/* ARROW */
-
-.paper-nav-arrow {
-  font-size: 19px;
-
-  line-height: 1;
-}
-
-
-/* TEXT */
-
-.paper-nav-text {
-  line-height: 1;
-}
-
-
-/* HOVER */
-
-.newspaper-paper-nav:hover:not(:disabled) {
-  background:
-    rgba(17, 24, 39, 0.92);
-
-  transform: translateY(-1px);
-}
-
-
-/* PRESS */
-
-.newspaper-paper-nav:active:not(:disabled) {
-  transform: scale(0.96);
-}
-
-
-/* DISABLED */
-
-.newspaper-paper-nav:disabled {
-  opacity: 0.32;
-
-  cursor: not-allowed;
-
-  box-shadow: none;
-}
-
 
 /* =========================================================
    SHARE MESSAGE
@@ -505,624 +295,377 @@
 
 .newspaper-share-message {
   width: fit-content;
-
   max-width: 90%;
-
   margin: 10px auto 0;
-
   padding: 8px 14px;
-
   border-radius: 8px;
-
   background: #ecfdf3;
-
   border: 1px solid #bbf7d0;
-
   color: #166534;
-
   font-size: 13px;
   font-weight: 700;
-
   text-align: center;
-
   box-sizing: border-box;
 }
 
-
 /* =========================================================
-   ACTION BAR
-   DOWNLOAD / SHARE / CROP
+   BOTTOM TOOLBAR
    ========================================================= */
 
-.newspaper-action-bar {
+.newspaper-bottom-toolbar {
+  position: sticky;
+  bottom: 0;
+  z-index: 50;
   width: 100%;
-
   display: flex;
-
   align-items: center;
   justify-content: center;
-
-  gap: 10px;
-
-  margin-top: 14px;
-
-  padding: 10px;
-
-  background: #ffffff;
-
-  border: 1px solid #e5e7eb;
-
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 9px;
+  background: rgba(255, 255, 255, 0.97);
+  border: 1px solid #e0e4e8;
   border-radius: 12px;
-
-  box-shadow:
-    0 4px 18px rgba(0, 0, 0, 0.055);
-
+  box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.08);
   box-sizing: border-box;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
 }
 
+/* PAGE SELECT */
 
-/* =========================================================
-   ACTION BUTTON
-   ========================================================= */
-
-.newspaper-action-button {
-  min-width: 130px;
-
-  min-height: 44px;
-
-  display: inline-flex;
-
-  align-items: center;
-  justify-content: center;
-
-  gap: 7px;
-
-  padding: 9px 16px;
-
+.newspaper-page-select {
+  min-height: 40px;
+  min-width: 78px;
+  padding: 7px 10px;
   border: 1px solid #d1d5db;
-
-  border-radius: 9px;
-
+  border-radius: 8px;
   background: #ffffff;
-
-  color: #1f2937;
-
-  font-size: 13px;
-  font-weight: 800;
-
+  color: #374151;
+  font-size: 12px;
+  font-weight: 700;
   cursor: pointer;
-
-  -webkit-tap-highlight-color: transparent;
-
-  transition:
-    background 0.15s ease,
-    border-color 0.15s ease,
-    transform 0.15s ease,
-    box-shadow 0.15s ease;
 }
 
+/* PREVIOUS / NEXT */
 
-/* ICON */
-
-.newspaper-action-icon {
-  display: inline-flex;
-
-  align-items: center;
-  justify-content: center;
-
-  font-size: 17px;
-
+.bottom-nav-button {
+  width: 38px;
+  min-height: 40px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #374151;
+  font-size: 25px;
   line-height: 1;
+  cursor: pointer;
 }
 
-
-/* HOVER */
-
-.newspaper-action-button:hover:not(:disabled) {
-  background: #f7f8f9;
-
-  border-color: #bfc5cb;
-
-  box-shadow:
-    0 3px 10px rgba(0, 0, 0, 0.08);
-
-  transform: translateY(-1px);
+.bottom-nav-button:hover:not(:disabled) {
+  background: #f0f5f2;
+  border-color: #1f8f4d;
 }
 
-
-/* PRESS */
-
-.newspaper-action-button:active:not(:disabled) {
-  transform: scale(0.97);
-}
-
-
-/* DISABLED */
-
-.newspaper-action-button:disabled {
-  opacity: 0.45;
-
+.bottom-nav-button:disabled {
+  opacity: 0.35;
   cursor: not-allowed;
 }
 
+/* BOTTOM ACTION BUTTONS */
 
-/* =========================================================
-   PAGE INDICATOR
-   ========================================================= */
-
-.newspaper-page-indicator {
-  width: 100%;
-
-  margin-top: 9px;
-
-  color: #6b7280;
-
+.bottom-action-button {
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 8px 13px;
+  border: none;
+  border-radius: 8px;
+  color: #ffffff;
   font-size: 12px;
-  font-weight: 700;
-
-  text-align: center;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.15s ease, filter 0.15s ease;
 }
 
+.bottom-action-button:hover:not(:disabled) {
+  filter: brightness(0.94);
+  transform: translateY(-1px);
+}
+
+.bottom-action-button:active {
+  transform: scale(0.97);
+}
+
+.bottom-action-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.view-pdf-button {
+  background: #d97724;
+}
+
+.crop-button {
+  background: #21834c;
+}
+
+.calendar-button {
+  background: #17609b;
+}
 
 /* =========================================================
    FOCUS
    ========================================================= */
 
-.newspaper-toolbar button:focus-visible,
-.newspaper-paper-nav:focus-visible,
-.newspaper-action-button:focus-visible,
-.newspaper-retry-button:focus-visible {
-  outline: 3px solid
-    rgba(31, 143, 77, 0.28);
-
+.newspaper-viewer button:focus-visible,
+.newspaper-viewer select:focus-visible {
+  outline: 3px solid rgba(31, 143, 77, 0.28);
   outline-offset: 2px;
 }
-
 
 /* =========================================================
    TABLET
    ========================================================= */
 
 @media (max-width: 900px) {
-
   .newspaper-viewer {
     padding: 12px;
   }
 
   .newspaper-pdf-container {
-    height: 76vh;
-
+    height: 74vh;
     min-height: 450px;
   }
 
-  .newspaper-toolbar {
-    gap: 7px;
-
-    padding: 8px;
+  .newspaper-social-bar {
+    gap: 6px;
   }
 
-  .viewer-page-info {
-    min-width: 88px;
-
-    font-size: 13px;
-  }
-
-  .viewer-nav-button {
-    width: 42px;
-  }
-
-  .viewer-reset-button {
-    min-width: 68px;
-
-    padding-left: 10px;
-    padding-right: 10px;
-  }
-
-  .newspaper-action-bar {
-    gap: 8px;
-  }
-
-  .newspaper-action-button {
-    min-width: 115px;
+  .social-button {
+    padding: 7px 10px;
   }
 }
-
 
 /* =========================================================
    MOBILE
    ========================================================= */
 
 @media (max-width: 768px) {
-
   .newspaper-viewer {
     padding: 8px;
+    padding-bottom: 16px;
   }
 
-
-  /* TOP BAR */
-
-  .newspaper-toolbar {
-    gap: 5px;
-
-    margin-bottom: 8px;
-
-    padding: 7px;
-
-    border-radius: 10px;
+  .newspaper-heading {
+    margin: 5px 0 12px;
   }
 
-
-  .viewer-nav-button {
-    width: 40px;
-
-    min-height: 40px;
-
-    font-size: 21px;
+  .newspaper-heading h1 {
+    font-size: 20px;
   }
 
-
-  .viewer-page-info {
-    min-width: 76px;
-
-    padding: 7px 5px;
-
+  .newspaper-heading p {
     font-size: 12px;
   }
 
+  .newspaper-social-bar {
+    gap: 5px;
+    margin-bottom: 9px;
+  }
+
+  .social-button {
+    min-height: 33px;
+    padding: 6px 9px;
+    font-size: 11px;
+  }
+
+  .newspaper-toolbar {
+    min-height: 48px;
+    gap: 6px;
+    margin-bottom: 8px;
+    padding: 6px;
+  }
+
+  .viewer-nav-button {
+    width: 38px;
+    min-height: 38px;
+  }
+
+  .viewer-page-info {
+    min-width: 80px;
+    font-size: 12px;
+  }
 
   .viewer-reset-button {
     min-width: 62px;
-
-    min-height: 40px;
-
+    min-height: 38px;
     padding: 7px 9px;
-
     font-size: 12px;
   }
 
-
-  /* NEWSPAPER */
-
   .newspaper-pdf-container {
-    width: 100%;
-
-    height: 70vh;
-
-    min-height: 420px;
-
+    height: 68vh;
+    min-height: 400px;
     border-radius: 9px;
   }
 
-
-  /* PAPER NAVIGATION */
-
-  .newspaper-paper-nav {
-    bottom: 14px;
-
-    min-height: 40px;
-
-    padding: 8px 10px;
-
-    border-radius: 8px;
-
-    font-size: 12px;
-  }
-
-
-  .newspaper-paper-nav-prev {
-    left: 12px;
-  }
-
-
-  .newspaper-paper-nav-next {
-    right: 12px;
-  }
-
-
-  .paper-nav-arrow {
-    font-size: 18px;
-  }
-
-
-  /* ACTION BAR */
-
-  .newspaper-action-bar {
-    gap: 6px;
-
-    margin-top: 9px;
-
-    padding: 6px;
-
+  .newspaper-bottom-toolbar {
+    gap: 5px;
+    margin-top: 8px;
+    padding: 7px;
     border-radius: 10px;
   }
 
-
-  .newspaper-action-button {
-    min-width: 0;
-
-    flex: 1;
-
-    min-height: 42px;
-
-    padding: 8px 5px;
-
-    gap: 5px;
-
-    border-radius: 8px;
-
+  .newspaper-page-select {
+    min-width: 70px;
+    min-height: 38px;
+    padding: 6px;
     font-size: 11px;
   }
 
-
-  .newspaper-action-icon {
-    font-size: 15px;
+  .bottom-nav-button {
+    width: 34px;
+    min-height: 38px;
   }
 
-
-  .newspaper-page-indicator {
-    margin-top: 7px;
-
+  .bottom-action-button {
+    min-height: 38px;
+    gap: 4px;
+    padding: 7px 9px;
     font-size: 11px;
-  }
-
-
-  .newspaper-share-message {
-    margin-top: 8px;
-
-    padding: 7px 12px;
-
-    font-size: 12px;
-  }
-
-
-  /* LOADING / ERROR */
-
-  .newspaper-viewer-loading,
-  .newspaper-viewer-error {
-    min-height: 380px;
-
-    padding: 30px 16px;
   }
 }
-
 
 /* =========================================================
    SMALL PHONES
    ========================================================= */
 
 @media (max-width: 480px) {
-
   .newspaper-viewer {
     padding: 6px;
   }
 
+  .newspaper-heading h1 {
+    font-size: 18px;
+  }
 
-  /* TOP */
+  .newspaper-social-bar {
+    gap: 4px;
+  }
+
+  .social-button {
+    min-height: 31px;
+    padding: 5px 7px;
+    font-size: 10px;
+  }
 
   .newspaper-toolbar {
     gap: 4px;
-
-    padding: 6px;
-  }
-
-
-  .viewer-nav-button {
-    width: 36px;
-
-    min-height: 38px;
-
-    font-size: 19px;
-  }
-
-
-  .viewer-page-info {
-    min-width: 68px;
-
-    font-size: 11px;
-  }
-
-
-  .viewer-reset-button {
-    min-width: 58px;
-
-    min-height: 38px;
-
-    padding: 6px 7px;
-
-    font-size: 11px;
-  }
-
-
-  /* PAPER */
-
-  .newspaper-pdf-container {
-    height: 67vh;
-
-    min-height: 390px;
-
-    border-radius: 8px;
-  }
-
-
-  /* PAPER NAV */
-
-  .newspaper-paper-nav {
-    bottom: 11px;
-
-    min-height: 38px;
-
-    padding: 7px 9px;
-
-    font-size: 11px;
-  }
-
-
-  .newspaper-paper-nav-prev {
-    left: 9px;
-  }
-
-
-  .newspaper-paper-nav-next {
-    right: 9px;
-  }
-
-
-  .paper-nav-arrow {
-    font-size: 17px;
-  }
-
-
-  /* ACTIONS */
-
-  .newspaper-action-bar {
-    gap: 4px;
-
-    margin-top: 7px;
-
     padding: 5px;
   }
 
+  .viewer-nav-button {
+    width: 35px;
+    min-height: 36px;
+    font-size: 20px;
+  }
 
-  .newspaper-action-button {
-    min-height: 40px;
+  .viewer-page-info {
+    min-width: 72px;
+    padding: 6px 4px;
+    font-size: 11px;
+  }
 
-    padding: 7px 4px;
+  .viewer-reset-button {
+    min-width: 55px;
+    min-height: 36px;
+    padding: 6px 7px;
+    font-size: 11px;
+  }
 
+  .newspaper-pdf-container {
+    height: 65vh;
+    min-height: 370px;
+  }
+
+  .newspaper-bottom-toolbar {
     gap: 4px;
+    padding: 6px 4px;
+  }
 
+  .newspaper-page-select {
+    min-width: 63px;
+    min-height: 36px;
+    padding: 5px;
     font-size: 10px;
   }
 
-
-  .newspaper-action-icon {
-    font-size: 14px;
+  .bottom-nav-button {
+    width: 30px;
+    min-height: 36px;
+    font-size: 22px;
   }
 
-
-  .newspaper-page-indicator {
+  .bottom-action-button {
+    min-height: 36px;
+    padding: 6px 7px;
     font-size: 10px;
   }
 }
-
 
 /* =========================================================
    VERY SMALL PHONES
    ========================================================= */
 
 @media (max-width: 360px) {
-
-  .newspaper-viewer {
-    padding: 4px;
+  .newspaper-heading h1 {
+    font-size: 16px;
   }
 
-
-  .newspaper-toolbar {
-    gap: 3px;
-
-    padding: 5px;
-  }
-
-
-  .viewer-nav-button {
-    width: 32px;
-
-    min-height: 36px;
-
-    font-size: 17px;
-  }
-
-
-  .viewer-page-info {
-    min-width: 58px;
-
-    padding-left: 2px;
-    padding-right: 2px;
-
-    font-size: 10px;
-  }
-
-
-  .viewer-reset-button {
-    min-width: 51px;
-
-    min-height: 36px;
-
-    padding: 5px;
-
-    font-size: 10px;
-  }
-
-
-  .newspaper-pdf-container {
-    height: 64vh;
-
-    min-height: 360px;
-  }
-
-
-  .newspaper-paper-nav {
-    bottom: 8px;
-
-    min-height: 36px;
-
-    padding: 6px 7px;
-
-    font-size: 10px;
-  }
-
-
-  .newspaper-paper-nav-prev {
-    left: 7px;
-  }
-
-
-  .newspaper-paper-nav-next {
-    right: 7px;
-  }
-
-
-  .paper-nav-arrow {
-    font-size: 15px;
-  }
-
-
-  .newspaper-action-bar {
-    gap: 3px;
-
-    padding: 4px;
-  }
-
-
-  .newspaper-action-button {
-    min-height: 37px;
-
-    padding: 6px 3px;
-
+  .social-button {
+    padding: 5px 6px;
     font-size: 9px;
   }
 
+  .newspaper-pdf-container {
+    height: 62vh;
+    min-height: 350px;
+  }
 
-  .newspaper-action-icon {
-    font-size: 13px;
+  .newspaper-bottom-toolbar {
+    gap: 3px;
+    padding: 5px 3px;
+  }
+
+  .newspaper-page-select {
+    min-width: 58px;
+    font-size: 9px;
+  }
+
+  .bottom-nav-button {
+    width: 27px;
+  }
+
+  .bottom-action-button {
+    gap: 3px;
+    padding: 6px 5px;
+    font-size: 9px;
   }
 }
-
 
 /* =========================================================
    REDUCED MOTION
    ========================================================= */
 
 @media (prefers-reduced-motion: reduce) {
-
   .newspaper-spinner {
     animation: none;
   }
 
-  .viewer-nav-button,
-  .viewer-reset-button,
-  .newspaper-paper-nav,
-  .newspaper-action-button,
-  .newspaper-retry-button {
+  .newspaper-viewer button {
     transition: none;
   }
 }
