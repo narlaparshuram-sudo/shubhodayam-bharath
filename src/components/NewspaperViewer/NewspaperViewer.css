@@ -1,19 +1,160 @@
 /* =========================================================
-   SHUBHODAYAM BHARATH - NEWSPAPER VIEWER
-   Responsive Desktop + Mobile Design
-   ========================================================= */
+   SHUBHODAYAM BHARATH
+   COMPLETE RESPONSIVE NEWSPAPER VIEWER
+   Desktop + Tablet + Mobile
+========================================================= */
 
 .newspaper-viewer {
   width: 100%;
   max-width: 1200px;
   margin: 0 auto;
-  padding: 16px;
-  padding-bottom: max(20px, env(safe-area-inset-bottom));
+  padding: 16px 16px 115px;
   box-sizing: border-box;
   color: #1f2937;
 }
 
-/* LOADING */
+/* =========================================================
+   NEWSPAPER HEADING
+========================================================= */
+
+.newspaper-heading {
+  width: 100%;
+  margin: 0 auto 18px;
+  padding: 20px 12px;
+  text-align: center;
+  background: #ffffff;
+  border: 1px solid #e8e2d5;
+  border-radius: 12px;
+  box-shadow: 0 3px 14px rgba(0, 0, 0, 0.045);
+}
+
+.newspaper-heading h1 {
+  margin: 0;
+  color: #176b3b;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(23px, 4vw, 34px);
+  font-weight: 900;
+  letter-spacing: 1px;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.newspaper-heading p {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  margin: 9px 0 0;
+  color: #6b7280;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.heading-date-icon {
+  color: #d97724;
+  font-size: 16px;
+}
+
+/* =========================================================
+   SOCIAL SHARING SECTION
+========================================================= */
+
+.newspaper-social-section {
+  width: 100%;
+  margin-bottom: 15px;
+  padding: 14px;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 11px;
+  box-sizing: border-box;
+}
+
+.newspaper-social-heading {
+  display: block;
+  margin-bottom: 12px;
+  color: #374151;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.newspaper-social-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.newspaper-social-button {
+  min-width: 100px;
+  min-height: 42px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border: none;
+  border-radius: 8px;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+
+.newspaper-social-button:hover {
+  filter: brightness(0.93);
+  transform: translateY(-2px);
+}
+
+.social-brand-icon {
+  font-size: 18px;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.social-brand-name {
+  white-space: nowrap;
+}
+
+.newspaper-social-button.facebook,
+.share-popup-social-button.facebook {
+  background: #1877f2;
+}
+
+.newspaper-social-button.twitter,
+.share-popup-social-button.twitter {
+  background: #111827;
+}
+
+.newspaper-social-button.whatsapp,
+.share-popup-social-button.whatsapp {
+  background: #25d366;
+  color: #ffffff;
+}
+
+.newspaper-social-button.linkedin,
+.share-popup-social-button.linkedin {
+  background: #0a66c2;
+}
+
+.newspaper-social-button.telegram,
+.share-popup-social-button.telegram {
+  background: #229ed9;
+}
+
+.newspaper-social-button.print {
+  background: #4b5563;
+}
+
+.newspaper-social-button.email,
+.share-popup-social-button.email {
+  background: #d97724;
+}
+
+/* =========================================================
+   LOADING
+========================================================= */
 
 .newspaper-viewer-loading {
   min-height: 350px;
@@ -22,7 +163,7 @@
   align-items: center;
   justify-content: center;
   padding: 30px 15px;
-  background: #fff;
+  background: #ffffff;
   border: 1px solid #e5e7eb;
   border-radius: 14px;
   text-align: center;
@@ -38,7 +179,9 @@
 }
 
 @keyframes newspaper-spin {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .newspaper-viewer-loading h3 {
@@ -51,7 +194,9 @@
   color: #6b7280;
 }
 
-/* ERROR */
+/* =========================================================
+   ERROR
+========================================================= */
 
 .newspaper-viewer-error {
   min-height: 350px;
@@ -60,7 +205,7 @@
   align-items: center;
   justify-content: center;
   padding: 25px;
-  background: #fff;
+  background: #ffffff;
   border: 1px solid #fecaca;
   border-radius: 14px;
   text-align: center;
@@ -95,12 +240,14 @@
   border: none;
   border-radius: 8px;
   background: #21834c;
-  color: white;
+  color: #ffffff;
   font-weight: 700;
   cursor: pointer;
 }
 
-/* ZOOM TOOLBAR */
+/* =========================================================
+   ZOOM TOOLBAR
+========================================================= */
 
 .newspaper-toolbar {
   width: 100%;
@@ -108,29 +255,30 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: 12px;
   margin-bottom: 12px;
-  padding: 7px 10px;
-  background: #fff;
+  padding: 7px 12px;
+  background: #ffffff;
   border: 1px solid #e1e5e9;
   border-radius: 11px;
-  box-shadow: 0 3px 12px rgba(0,0,0,0.05);
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.05);
   box-sizing: border-box;
 }
 
-.viewer-page-info {
-  min-width: 90px;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 6px;
-  font-size: 14px;
-  font-weight: 800;
-  white-space: nowrap;
+.viewer-toolbar-label {
+  margin-right: 8px;
+  color: #6b7280;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.7px;
 }
 
-.viewer-page-separator {
-  color: #9ca3af;
+.viewer-zoom-value {
+  min-width: 48px;
+  color: #374151;
+  font-size: 13px;
+  font-weight: 800;
+  text-align: center;
 }
 
 .viewer-nav-button,
@@ -145,7 +293,7 @@
   width: 42px;
   border: none;
   background: #21834c;
-  color: #fff;
+  color: #ffffff;
   font-size: 23px;
 }
 
@@ -159,11 +307,13 @@
   min-width: 68px;
   padding: 8px 12px;
   border: 1px solid #d1d5db;
-  background: #fff;
+  background: #ffffff;
   color: #374151;
 }
 
-/* PDF AREA */
+/* =========================================================
+   PDF VIEWING AREA
+========================================================= */
 
 .newspaper-pdf-container {
   position: relative;
@@ -174,7 +324,7 @@
   background: #e8ebee;
   border: 1px solid #d7dce1;
   border-radius: 11px;
-  box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
   box-sizing: border-box;
   -webkit-overflow-scrolling: touch;
   overscroll-behavior: contain;
@@ -187,44 +337,47 @@
   width: auto;
   height: auto;
   max-width: none;
-  background: #fff;
-  box-shadow: 0 4px 18px rgba(0,0,0,0.18);
+  background: #ffffff;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.18);
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
 }
 
-/* PREVIOUS / NEXT ON NEWSPAPER */
+/* =========================================================
+   PDF PREVIOUS / NEXT ARROWS
+========================================================= */
 
 .newspaper-paper-nav {
-  position: sticky;
+  position: absolute;
   top: 50%;
   z-index: 5;
-  min-height: 42px;
-  display: inline-flex;
+  width: 44px;
+  height: 58px;
+  display: flex;
   align-items: center;
   justify-content: center;
-  gap: 5px;
-  padding: 8px 11px;
-  border: 1px solid rgba(255,255,255,0.5);
-  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 9px;
   background: rgba(31, 41, 55, 0.82);
-  color: #fff;
-  font-size: 12px;
-  font-weight: 700;
+  color: #ffffff;
   cursor: pointer;
   transform: translateY(-50%);
   backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
 }
 
 .newspaper-paper-nav-prev {
-  position: absolute;
-  left: 8px;
+  left: 10px;
 }
 
 .newspaper-paper-nav-next {
-  position: absolute;
-  right: 8px;
+  right: 10px;
+}
+
+.paper-nav-arrow {
+  font-size: 36px;
+  line-height: 1;
 }
 
 .newspaper-paper-nav:disabled {
@@ -232,13 +385,25 @@
   cursor: not-allowed;
 }
 
-.paper-nav-arrow {
-  font-size: 19px;
+/* =========================================================
+   PAGE INDICATOR
+========================================================= */
+
+.newspaper-page-indicator {
+  margin-top: 11px;
+  color: #6b7280;
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
 }
 
-/* SHARE MESSAGE */
+/* =========================================================
+   SHARE MESSAGE
+========================================================= */
 
 .newspaper-share-message {
+  position: relative;
+  z-index: 50;
   width: fit-content;
   max-width: 95%;
   margin: 10px auto;
@@ -252,51 +417,82 @@
   text-align: center;
 }
 
-/* ACTION BAR */
+/* =========================================================
+   FIXED BOTTOM ACTION BAR
+========================================================= */
 
 .newspaper-action-bar {
-  position: sticky;
+  position: fixed;
   bottom: 0;
-  z-index: 20;
+  left: 0;
+  z-index: 100;
   width: 100%;
+  min-height: 76px;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
-  margin-top: 12px;
-  padding: 10px;
-  background: rgba(255,255,255,0.97);
-  border: 1px solid #e1e5e9;
-  border-radius: 12px;
-  box-shadow: 0 -3px 16px rgba(0,0,0,0.07);
+  gap: 8px;
+  padding: 10px max(12px, env(safe-area-inset-right))
+    calc(10px + env(safe-area-inset-bottom))
+    max(12px, env(safe-area-inset-left));
+  background: rgba(255, 255, 255, 0.97);
+  border-top: 1px solid #e1e5e9;
+  box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.10);
   box-sizing: border-box;
-  backdrop-filter: blur(10px);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
 }
 
+/* PAGE SELECTOR */
+
+.newspaper-page-control {
+  min-width: 105px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.newspaper-page-control label {
+  color: #6b7280;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.newspaper-page-control select {
+  width: 100%;
+  min-height: 40px;
+  padding: 7px 24px 7px 9px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #374151;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+/* ACTION BUTTONS */
+
 .newspaper-action-button {
-  min-width: 115px;
+  min-width: 90px;
   min-height: 46px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  padding: 9px 16px;
+  gap: 6px;
+  padding: 8px 11px;
   border: none;
   border-radius: 9px;
   background: #21834c;
-  color: #fff;
-  font-size: 13px;
+  color: #ffffff;
+  font-size: 12px;
   font-weight: 800;
+  text-decoration: none;
+  white-space: nowrap;
   cursor: pointer;
+  box-sizing: border-box;
   transition: transform 0.15s ease, filter 0.15s ease;
-}
-
-.newspaper-action-button:nth-child(2) {
-  background: #17609b;
-}
-
-.newspaper-action-button:nth-child(3) {
-  background: #d97724;
 }
 
 .newspaper-action-button:hover:not(:disabled) {
@@ -309,93 +505,457 @@
 }
 
 .newspaper-action-button:disabled {
-  opacity: 0.5;
+  opacity: 0.45;
   cursor: not-allowed;
 }
 
 .newspaper-action-icon {
-  font-size: 19px;
+  font-size: 20px;
   line-height: 1;
 }
 
-/* PAGE INDICATOR */
-
-.newspaper-page-indicator {
-  margin-top: 10px;
-  color: #6b7280;
-  font-size: 12px;
-  font-weight: 700;
-  text-align: center;
+.page-action {
+  background: #17609b;
 }
 
-/* ACCESSIBILITY */
+.pdf-action {
+  background: #e87919;
+}
 
-.newspaper-viewer button:focus-visible {
-  outline: 3px solid rgba(33,131,76,0.3);
+.crop-action {
+  background: #374151;
+}
+
+.calendar-action {
+  background: #21834c;
+}
+
+.share-action {
+  background: #6845a5;
+}
+
+/* =========================================================
+   SHARE POPUP OVERLAY
+========================================================= */
+
+.newspaper-share-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(15, 23, 42, 0.68);
+  box-sizing: border-box;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+/* =========================================================
+   SHARE POPUP
+========================================================= */
+
+.newspaper-share-popup {
+  position: relative;
+  width: 100%;
+  max-width: 480px;
+  max-height: calc(100dvh - 32px);
+  padding: 20px;
+  overflow-y: auto;
+  background: #ffffff;
+  border-radius: 16px;
+  box-shadow: 0 20px 70px rgba(0, 0, 0, 0.25);
+  box-sizing: border-box;
+}
+
+/* POPUP HEADER */
+
+.share-popup-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.share-popup-header h2 {
+  margin: 0;
+  color: #1f2937;
+  font-size: 21px;
+  font-weight: 900;
+}
+
+.share-popup-header p {
+  margin: 5px 0 0;
+  color: #6b7280;
+  font-size: 12px;
+}
+
+.share-popup-close {
+  width: 35px;
+  height: 35px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border: none;
+  border-radius: 50%;
+  background: #f3f4f6;
+  color: #374151;
+  font-size: 25px;
+  cursor: pointer;
+}
+
+/* =========================================================
+   NEWSPAPER PREVIEW
+========================================================= */
+
+.share-popup-preview {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px;
+  background: #f8f7f3;
+  border: 1px solid #e5e7eb;
+  border-radius: 11px;
+}
+
+.share-popup-preview img {
+  width: 90px;
+  height: 120px;
+  flex-shrink: 0;
+  object-fit: contain;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 5px;
+}
+
+.share-preview-placeholder {
+  width: 90px;
+  height: 120px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  color: #176b3b;
+  font-family: Georgia, serif;
+  font-size: 11px;
+  font-weight: 900;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.share-preview-details {
+  min-width: 0;
+}
+
+.share-preview-details h3 {
+  margin: 0 0 8px;
+  color: #176b3b;
+  font-size: 14px;
+  font-weight: 900;
+  overflow-wrap: anywhere;
+}
+
+.share-preview-details p {
+  margin: 0 0 8px;
+  color: #4b5563;
+  font-size: 12px;
+}
+
+.share-preview-details span {
+  display: inline-block;
+  padding: 5px 9px;
+  border-radius: 20px;
+  background: #e8f5ed;
+  color: #176b3b;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+/* =========================================================
+   SHARE LINK
+========================================================= */
+
+.share-popup-link-section {
+  margin-top: 18px;
+}
+
+.share-popup-link-section label {
+  display: block;
+  margin-bottom: 7px;
+  color: #374151;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.share-popup-link-row {
+  display: flex;
+  align-items: stretch;
+  gap: 7px;
+}
+
+.share-popup-link-row input {
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  padding: 9px;
+  border: 1px solid #d1d5db;
+  border-radius: 7px;
+  background: #f9fafb;
+  color: #374151;
+  font-size: 11px;
+  box-sizing: border-box;
+}
+
+.share-copy-button {
+  min-width: 90px;
+  padding: 8px 10px;
+  border: none;
+  border-radius: 7px;
+  background: #21834c;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+/* =========================================================
+   POPUP SOCIAL BUTTONS
+========================================================= */
+
+.share-popup-social-section {
+  margin-top: 20px;
+}
+
+.share-popup-social-section h3 {
+  margin: 0 0 11px;
+  color: #374151;
+  font-size: 13px;
+  font-weight: 900;
+}
+
+.share-popup-social-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+}
+
+.share-popup-social-button {
+  min-height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 7px 5px;
+  border: none;
+  border-radius: 8px;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.share-popup-social-button span {
+  font-size: 16px;
+  font-weight: 900;
+}
+
+/* =========================================================
+   POPUP OPEN AND DOWNLOAD
+========================================================= */
+
+.share-popup-footer {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+  margin-top: 20px;
+}
+
+.share-popup-open-button,
+.share-popup-download-button {
+  min-height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 9px;
+  border: none;
+  border-radius: 8px;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.share-popup-open-button {
+  background: #17609b;
+}
+
+.share-popup-download-button {
+  background: #e87919;
+}
+
+.share-popup-open-button:disabled,
+.share-popup-download-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.share-popup-footer span {
+  font-size: 17px;
+}
+
+.share-popup-done-button {
+  width: 100%;
+  min-height: 40px;
+  margin-top: 10px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #374151;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+/* =========================================================
+   ACCESSIBILITY
+========================================================= */
+
+.newspaper-viewer button:focus-visible,
+.newspaper-viewer a:focus-visible,
+.newspaper-share-popup button:focus-visible {
+  outline: 3px solid rgba(33, 131, 76, 0.35);
   outline-offset: 2px;
 }
 
-/* TABLET */
+/* =========================================================
+   TABLET
+========================================================= */
 
-@media (max-width: 768px) {
-  .newspaper-viewer {
-    padding: 10px;
-  }
-
-  .newspaper-pdf-container {
-    height: 70vh;
-    min-height: 400px;
-  }
-
-  .newspaper-toolbar {
-    gap: 7px;
-  }
-
+@media (max-width: 900px) {
   .newspaper-action-bar {
-    gap: 7px;
+    gap: 6px;
+    padding-left: 8px;
+    padding-right: 8px;
   }
 
   .newspaper-action-button {
-    flex: 1;
     min-width: 0;
-    padding: 9px 8px;
+    flex: 1;
+    padding: 8px 5px;
+  }
+
+  .newspaper-page-control {
+    min-width: 90px;
+  }
+
+  .action-label {
+    font-size: 11px;
   }
 }
 
-/* MOBILE */
+/* =========================================================
+   MOBILE
+========================================================= */
 
-@media (max-width: 480px) {
+@media (max-width: 600px) {
   .newspaper-viewer {
-    padding: 6px;
-    padding-bottom: max(14px, env(safe-area-inset-bottom));
+    padding: 9px 7px 105px;
   }
 
+  .newspaper-heading {
+    margin-bottom: 10px;
+    padding: 14px 8px;
+    border-radius: 9px;
+  }
+
+  .newspaper-heading h1 {
+    font-size: clamp(19px, 5.5vw, 25px);
+    letter-spacing: 0.4px;
+  }
+
+  .newspaper-heading p {
+    margin-top: 6px;
+    font-size: 12px;
+  }
+
+  /* SOCIAL ROW */
+
+  .newspaper-social-section {
+    margin-bottom: 9px;
+    padding: 10px 7px;
+  }
+
+  .newspaper-social-heading {
+    margin-bottom: 9px;
+    font-size: 11px;
+    text-align: center;
+  }
+
+  .newspaper-social-row {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .newspaper-social-button {
+    min-width: 0;
+    min-height: 39px;
+    flex-direction: column;
+    gap: 3px;
+    padding: 5px 2px;
+    border-radius: 7px;
+  }
+
+  .social-brand-icon {
+    font-size: 16px;
+  }
+
+  .social-brand-name {
+    font-size: 9px;
+  }
+
+  /* ZOOM */
+
   .newspaper-toolbar {
-    min-height: 46px;
-    gap: 5px;
+    min-height: 45px;
+    gap: 7px;
     margin-bottom: 7px;
     padding: 5px;
-    border-radius: 9px;
+    border-radius: 8px;
+  }
+
+  .viewer-toolbar-label {
+    display: none;
   }
 
   .viewer-nav-button {
     width: 36px;
-    min-height: 36px;
+    min-height: 35px;
     font-size: 20px;
   }
 
-  .viewer-page-info {
-    min-width: 72px;
-    gap: 4px;
-    font-size: 12px;
+  .viewer-zoom-value {
+    min-width: 42px;
+    font-size: 11px;
   }
 
   .viewer-reset-button {
-    min-width: 55px;
-    min-height: 36px;
-    padding: 6px 8px;
+    min-width: 54px;
+    min-height: 35px;
+    padding: 6px 7px;
     font-size: 11px;
   }
+
+  /* PDF */
 
   .newspaper-pdf-container {
     height: 66vh;
@@ -404,9 +964,8 @@
   }
 
   .newspaper-paper-nav {
-    min-height: 36px;
-    padding: 6px 8px;
-    font-size: 10px;
+    width: 34px;
+    height: 48px;
   }
 
   .newspaper-paper-nav-prev {
@@ -417,67 +976,162 @@
     right: 5px;
   }
 
-  .newspaper-action-bar {
-    gap: 6px;
-    margin-top: 8px;
-    padding: 7px 5px;
-    border-radius: 10px;
-  }
-
-  .newspaper-action-button {
-    min-height: 43px;
-    gap: 4px;
-    padding: 7px 4px;
-    font-size: 11px;
-  }
-
-  .newspaper-action-icon {
-    font-size: 16px;
+  .paper-nav-arrow {
+    font-size: 29px;
   }
 
   .newspaper-page-indicator {
     margin-top: 8px;
     font-size: 11px;
   }
-}
 
-/* VERY SMALL PHONES */
+  /* FIXED TOOLBAR */
 
-@media (max-width: 360px) {
   .newspaper-action-bar {
-    gap: 4px;
-    padding: 6px 3px;
+    justify-content: flex-start;
+    gap: 5px;
+    min-height: 67px;
+    padding: 7px 5px calc(7px + env(safe-area-inset-bottom));
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
   }
 
-  .newspaper-action-button {
-    min-height: 40px;
+  .newspaper-action-bar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .newspaper-page-control {
+    min-width: 75px;
+    flex: 0 0 75px;
     gap: 3px;
-    padding: 6px 3px;
+  }
+
+  .newspaper-page-control label {
+    font-size: 9px;
+  }
+
+  .newspaper-page-control select {
+    min-height: 38px;
+    padding: 5px 3px;
     font-size: 10px;
   }
 
-  .newspaper-action-icon {
-    font-size: 14px;
-  }
-
-  .newspaper-toolbar {
-    gap: 3px;
-  }
-
-  .viewer-page-info {
+  .newspaper-action-button {
     min-width: 65px;
+    min-height: 43px;
+    flex: 0 0 65px;
+    flex-direction: column;
+    gap: 2px;
+    padding: 5px 3px;
+    border-radius: 7px;
+  }
+
+  .newspaper-action-icon {
+    font-size: 17px;
+  }
+
+  .action-label {
+    font-size: 9px;
+    line-height: 1.1;
+  }
+
+  /* SHARE POPUP */
+
+  .newspaper-share-overlay {
+    align-items: center;
+    padding: 10px;
+  }
+
+  .newspaper-share-popup {
+    max-height: calc(100dvh - 20px);
+    padding: 15px;
+    border-radius: 13px;
+  }
+
+  .share-popup-header h2 {
+    font-size: 19px;
+  }
+
+  .share-popup-preview img,
+  .share-preview-placeholder {
+    width: 75px;
+    height: 100px;
+  }
+
+  .share-preview-details h3 {
+    font-size: 12px;
+  }
+
+  .share-preview-details p {
     font-size: 11px;
+  }
+
+  .share-popup-social-grid {
+    gap: 6px;
+  }
+
+  .share-popup-social-button {
+    min-height: 39px;
+    font-size: 10px;
   }
 }
 
-/* REDUCED MOTION */
+/* =========================================================
+   VERY SMALL PHONES
+========================================================= */
+
+@media (max-width: 360px) {
+  .newspaper-viewer {
+    padding-left: 5px;
+    padding-right: 5px;
+  }
+
+  .newspaper-social-row {
+    gap: 4px;
+  }
+
+  .newspaper-social-button {
+    min-height: 36px;
+  }
+
+  .social-brand-name {
+    font-size: 8px;
+  }
+
+  .newspaper-action-bar {
+    gap: 4px;
+    padding-left: 3px;
+    padding-right: 3px;
+  }
+
+  .newspaper-page-control {
+    min-width: 68px;
+    flex-basis: 68px;
+  }
+
+  .newspaper-action-button {
+    min-width: 59px;
+    flex-basis: 59px;
+  }
+
+  .action-label {
+    font-size: 8px;
+  }
+}
+
+/* =========================================================
+   REDUCED MOTION
+========================================================= */
 
 @media (prefers-reduced-motion: reduce) {
   .newspaper-spinner {
     animation: none;
   }
 
-  .newspaper-viewer button {
+  .newspaper-viewer button,
+  .newspaper-share-popup button {
     transition: none;
   }
 }
