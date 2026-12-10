@@ -12,40 +12,12 @@ function Newspaper() {
   const { date } = useParams()
 
   const [edition, setEdition] = useState(null)
-  const [editions, setEditions] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState("")
 
-  // LOAD ALL EDITIONS
-
-  useEffect(() => {
-    let cancelled = false
-
-    async function loadEditions() {
-      try {
-        const { data, error } = await supabase
-          .from("editions")
-          .select("date")
-          .order("date", { ascending: true })
-
-        if (error) throw error
-
-        if (!cancelled) {
-          setEditions(data || [])
-        }
-      } catch (err) {
-        console.error("EDITIONS ERROR:", err)
-      }
-    }
-
-    loadEditions()
-
-    return () => {
-      cancelled = true
-    }
-  }, [])
-
+  // ========================================================
   // LOAD SELECTED EDITION
+  // ========================================================
 
   useEffect(() => {
     let cancelled = false
@@ -125,7 +97,9 @@ function Newspaper() {
     }
   }, [date])
 
+  // ========================================================
   // SEO METADATA
+  // ========================================================
 
   useEffect(() => {
     const title = `${SITE_NAME} – Newspaper Edition ${date || ""}`
@@ -180,23 +154,9 @@ function Newspaper() {
     }
   }, [date])
 
-  // PREVIOUS AND NEXT EDITIONS
-
-  const currentIndex = editions.findIndex(
-    (item) => item.date === date
-  )
-
-  const previousEdition =
-    currentIndex > 0
-      ? editions[currentIndex - 1]
-      : null
-
-  const nextEdition =
-    currentIndex >= 0 && currentIndex < editions.length - 1
-      ? editions[currentIndex + 1]
-      : null
-
+  // ========================================================
   // PAGE
+  // ========================================================
 
   return (
     <>
@@ -212,44 +172,7 @@ function Newspaper() {
           </Link>
         </div>
 
-        {/* EDITION NAVIGATION */}
-
-        <div className="edition-navigation">
-
-          {previousEdition ? (
-            <Link
-              to={`/newspaper/${previousEdition.date}`}
-              className="edition-nav-button"
-            >
-              ← Previous Edition
-            </Link>
-          ) : (
-            <span className="edition-nav-button disabled">
-              ← Previous Edition
-            </span>
-          )}
-
-          <div className="current-edition">
-            <strong>CURRENT EDITION</strong>
-            <span>{date}</span>
-          </div>
-
-          {nextEdition ? (
-            <Link
-              to={`/newspaper/${nextEdition.date}`}
-              className="edition-nav-button"
-            >
-              Next Edition →
-            </Link>
-          ) : (
-            <span className="edition-nav-button disabled">
-              Next Edition →
-            </span>
-          )}
-
-        </div>
-
-        {/* NEWSPAPER CONTENT */}
+        {/* NEWSPAPER VIEWER */}
 
         {loading ? (
           <div className="newspaper-page-message">

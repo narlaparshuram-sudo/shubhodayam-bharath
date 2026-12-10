@@ -1,7 +1,5 @@
 /* =========================================================
-   SHUBHODAYAM BHARATH
-   COMPLETE RESPONSIVE NEWSPAPER VIEWER
-   Desktop + Tablet + Mobile
+   SHUBHODAYAM BHARATH - RESPONSIVE NEWSPAPER VIEWER
 ========================================================= */
 
 .newspaper-viewer {
@@ -13,51 +11,7 @@
   color: #1f2937;
 }
 
-/* =========================================================
-   NEWSPAPER HEADING
-========================================================= */
-
-.newspaper-heading {
-  width: 100%;
-  margin: 0 auto 18px;
-  padding: 20px 12px;
-  text-align: center;
-  background: #ffffff;
-  border: 1px solid #e8e2d5;
-  border-radius: 12px;
-  box-shadow: 0 3px 14px rgba(0, 0, 0, 0.045);
-}
-
-.newspaper-heading h1 {
-  margin: 0;
-  color: #176b3b;
-  font-family: Georgia, "Times New Roman", serif;
-  font-size: clamp(23px, 4vw, 34px);
-  font-weight: 900;
-  letter-spacing: 1px;
-  line-height: 1.3;
-  overflow-wrap: anywhere;
-}
-
-.newspaper-heading p {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  margin: 9px 0 0;
-  color: #6b7280;
-  font-size: 14px;
-  font-weight: 700;
-}
-
-.heading-date-icon {
-  color: #d97724;
-  font-size: 16px;
-}
-
-/* =========================================================
-   SOCIAL SHARING SECTION
-========================================================= */
+/* SOCIAL SHARING */
 
 .newspaper-social-section {
   width: 100%;
@@ -130,7 +84,6 @@
 .newspaper-social-button.whatsapp,
 .share-popup-social-button.whatsapp {
   background: #25d366;
-  color: #ffffff;
 }
 
 .newspaper-social-button.linkedin,
@@ -152,9 +105,7 @@
   background: #d97724;
 }
 
-/* =========================================================
-   LOADING
-========================================================= */
+/* LOADING */
 
 .newspaper-viewer-loading {
   min-height: 350px;
@@ -194,9 +145,7 @@
   color: #6b7280;
 }
 
-/* =========================================================
-   ERROR
-========================================================= */
+/* ERROR */
 
 .newspaper-viewer-error {
   min-height: 350px;
@@ -245,9 +194,7 @@
   cursor: pointer;
 }
 
-/* =========================================================
-   ZOOM TOOLBAR
-========================================================= */
+/* ZOOM TOOLBAR */
 
 .newspaper-toolbar {
   width: 100%;
@@ -311,9 +258,7 @@
   color: #374151;
 }
 
-/* =========================================================
-   PDF VIEWING AREA
-========================================================= */
+/* PDF VIEWING AREA */
 
 .newspaper-pdf-container {
   position: relative;
@@ -344,9 +289,7 @@
   -webkit-touch-callout: none;
 }
 
-/* =========================================================
-   PDF PREVIOUS / NEXT ARROWS
-========================================================= */
+/* PDF PAGE ARROWS */
 
 .newspaper-paper-nav {
   position: absolute;
@@ -385,9 +328,7 @@
   cursor: not-allowed;
 }
 
-/* =========================================================
-   PAGE INDICATOR
-========================================================= */
+/* PAGE INDICATOR */
 
 .newspaper-page-indicator {
   margin-top: 11px;
@@ -397,9 +338,7 @@
   text-align: center;
 }
 
-/* =========================================================
-   SHARE MESSAGE
-========================================================= */
+/* SHARE MESSAGE */
 
 .newspaper-share-message {
   position: relative;
@@ -417,9 +356,7 @@
   text-align: center;
 }
 
-/* =========================================================
-   FIXED BOTTOM ACTION BAR
-========================================================= */
+/* FIXED BOTTOM ACTION BAR */
 
 .newspaper-action-bar {
   position: fixed;
@@ -534,9 +471,7 @@
   background: #6845a5;
 }
 
-/* =========================================================
-   SHARE POPUP OVERLAY
-========================================================= */
+/* SHARE POPUP OVERLAY */
 
 .newspaper-share-overlay {
   position: fixed;
@@ -554,9 +489,7 @@
   -webkit-backdrop-filter: blur(4px);
 }
 
-/* =========================================================
-   SHARE POPUP
-========================================================= */
+/* SHARE POPUP */
 
 .newspaper-share-popup {
   position: relative;
@@ -570,8 +503,6 @@
   box-shadow: 0 20px 70px rgba(0, 0, 0, 0.25);
   box-sizing: border-box;
 }
-
-/* POPUP HEADER */
 
 .share-popup-header {
   display: flex;
@@ -609,9 +540,7 @@
   cursor: pointer;
 }
 
-/* =========================================================
-   NEWSPAPER PREVIEW
-========================================================= */
+/* NEWSPAPER PREVIEW */
 
 .share-popup-preview {
   display: flex;
@@ -679,9 +608,7 @@
   font-weight: 800;
 }
 
-/* =========================================================
-   SHARE LINK
-========================================================= */
+/* SHARE LINK */
 
 .share-popup-link-section {
   margin-top: 18px;
@@ -726,9 +653,7 @@
   cursor: pointer;
 }
 
-/* =========================================================
-   POPUP SOCIAL BUTTONS
-========================================================= */
+/* POPUP SOCIAL BUTTONS */
 
 .share-popup-social-section {
   margin-top: 20px;
@@ -767,9 +692,7 @@
   font-weight: 900;
 }
 
-/* =========================================================
-   POPUP OPEN AND DOWNLOAD
-========================================================= */
+/* OPEN AND DOWNLOAD */
 
 .share-popup-footer {
   display: grid;
@@ -825,9 +748,7 @@
   cursor: pointer;
 }
 
-/* =========================================================
-   ACCESSIBILITY
-========================================================= */
+/* ACCESSIBILITY */
 
 .newspaper-viewer button:focus-visible,
 .newspaper-viewer a:focus-visible,
@@ -836,9 +757,7 @@
   outline-offset: 2px;
 }
 
-/* =========================================================
-   TABLET
-========================================================= */
+/* TABLET */
 
 @media (max-width: 900px) {
   .newspaper-action-bar {
@@ -862,32 +781,14 @@
   }
 }
 
-/* =========================================================
-   MOBILE
-========================================================= */
+/* MOBILE */
 
 @media (max-width: 600px) {
   .newspaper-viewer {
+    width: 100%;
+    max-width: none;
     padding: 9px 7px 105px;
   }
-
-  .newspaper-heading {
-    margin-bottom: 10px;
-    padding: 14px 8px;
-    border-radius: 9px;
-  }
-
-  .newspaper-heading h1 {
-    font-size: clamp(19px, 5.5vw, 25px);
-    letter-spacing: 0.4px;
-  }
-
-  .newspaper-heading p {
-    margin-top: 6px;
-    font-size: 12px;
-  }
-
-  /* SOCIAL ROW */
 
   .newspaper-social-section {
     margin-bottom: 9px;
@@ -923,8 +824,6 @@
     font-size: 9px;
   }
 
-  /* ZOOM */
-
   .newspaper-toolbar {
     min-height: 45px;
     gap: 7px;
@@ -955,12 +854,34 @@
     font-size: 11px;
   }
 
-  /* PDF */
+  /*
+   * MOBILE PDF FIX:
+   * Use the full available width.
+   * Allow vertical scrolling for the full page.
+   */
 
   .newspaper-pdf-container {
-    height: 66vh;
-    min-height: 360px;
-    border-radius: 8px;
+    width: 100%;
+    height: 76vh;
+    min-height: 500px;
+    overflow: auto;
+    padding: 0;
+    background: #dedede;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    touch-action: pan-x pan-y;
+  }
+
+  .newspaper-pdf-canvas {
+    display: block;
+    max-width: none;
+    height: auto;
+    margin-left: auto;
+    margin-right: auto;
+    background: #ffffff;
   }
 
   .newspaper-paper-nav {
@@ -984,8 +905,6 @@
     margin-top: 8px;
     font-size: 11px;
   }
-
-  /* FIXED TOOLBAR */
 
   .newspaper-action-bar {
     justify-content: flex-start;
@@ -1037,8 +956,6 @@
     line-height: 1.1;
   }
 
-  /* SHARE POPUP */
-
   .newspaper-share-overlay {
     align-items: center;
     padding: 10px;
@@ -1078,9 +995,7 @@
   }
 }
 
-/* =========================================================
-   VERY SMALL PHONES
-========================================================= */
+/* VERY SMALL PHONES */
 
 @media (max-width: 360px) {
   .newspaper-viewer {
@@ -1121,9 +1036,7 @@
   }
 }
 
-/* =========================================================
-   REDUCED MOTION
-========================================================= */
+/* REDUCED MOTION */
 
 @media (prefers-reduced-motion: reduce) {
   .newspaper-spinner {
