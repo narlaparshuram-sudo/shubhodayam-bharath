@@ -15,10 +15,6 @@ function Newspaper() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState("")
 
-  // ========================================================
-  // LOAD SELECTED EDITION
-  // ========================================================
-
   useEffect(() => {
     let cancelled = false
 
@@ -44,8 +40,6 @@ function Newspaper() {
           throw new Error("This newspaper edition is not available.")
         }
 
-        // CLOUDFLARE R2 AND SUPABASE PDF URL
-
         let pdfUrl = data.pdf_url || ""
 
         if (
@@ -60,8 +54,6 @@ function Newspaper() {
 
           pdfUrl = publicData?.publicUrl || pdfUrl
         }
-
-        // SUPABASE THUMBNAIL URL
 
         const { data: thumbnailData } = supabase.storage
           .from("newspapers")
@@ -80,7 +72,7 @@ function Newspaper() {
         if (!cancelled) {
           setError(
             err?.message ||
-              "Unable to load this newspaper edition."
+            "Unable to load this newspaper edition."
           )
         }
       } finally {
@@ -97,9 +89,7 @@ function Newspaper() {
     }
   }, [date])
 
-  // ========================================================
   // SEO METADATA
-  // ========================================================
 
   useEffect(() => {
     const title = `${SITE_NAME} – Newspaper Edition ${date || ""}`
@@ -154,25 +144,11 @@ function Newspaper() {
     }
   }, [date])
 
-  // ========================================================
-  // PAGE
-  // ========================================================
-
   return (
     <>
       <Header />
 
       <main className="newspaper-page">
-
-        {/* BACK TO CALENDAR */}
-
-        <div className="newspaper-page-navigation">
-          <Link to="/calendar" className="calendar-back-button">
-            ← Back to Calendar
-          </Link>
-        </div>
-
-        {/* NEWSPAPER VIEWER */}
 
         {loading ? (
           <div className="newspaper-page-message">
@@ -182,6 +158,7 @@ function Newspaper() {
           <div className="newspaper-page-error">
             <h3>Newspaper Not Available</h3>
             <p>{error}</p>
+
             <Link to="/calendar">
               Go to Calendar
             </Link>

@@ -356,15 +356,6 @@ function NewspaperViewer({ edition }) {
         const widthScale = availableWidth / pageWidth
         const heightScale = availableHeight / pageHeight
 
-        /*
-         * IMPORTANT MOBILE FIX:
-         * Mobile uses widthScale so the newspaper fills
-         * the available screen width.
-         *
-         * Desktop continues fitting the complete page
-         * inside the viewer area.
-         */
-
         const isMobile = window.innerWidth <= 600
 
         let fitScale = isMobile
@@ -784,93 +775,7 @@ function NewspaperViewer({ edition }) {
   return (
     <section className="newspaper-viewer">
 
-      <div className="newspaper-social-section">
-        <span className="newspaper-social-heading">
-          Share this newspaper
-        </span>
-
-        <div className="newspaper-social-row">
-          {SOCIAL_PLATFORMS.map((platform) => (
-            <button
-              key={platform.name}
-              type="button"
-              className={`newspaper-social-button ${platform.className}`}
-              onClick={() => shareOnPlatform(platform)}
-              aria-label={`Share on ${platform.name}`}
-              title={platform.name}
-            >
-              <span className="social-brand-icon">
-                {platform.icon}
-              </span>
-              <span className="social-brand-name">
-                {platform.name}
-              </span>
-            </button>
-          ))}
-
-          <button
-            type="button"
-            className="newspaper-social-button print"
-            onClick={printNewspaper}
-            aria-label="Print newspaper"
-            title="Print"
-          >
-            <span className="social-brand-icon">▣</span>
-            <span className="social-brand-name">Print</span>
-          </button>
-
-          <button
-            type="button"
-            className="newspaper-social-button email"
-            onClick={emailNewspaper}
-            aria-label="Email newspaper"
-            title="Email"
-          >
-            <span className="social-brand-icon">✉</span>
-            <span className="social-brand-name">Email</span>
-          </button>
-        </div>
-      </div>
-
-      <div className="newspaper-toolbar">
-        <div className="viewer-toolbar-label">
-          VIEW CONTROLS
-        </div>
-
-        <button
-          type="button"
-          onClick={zoomOut}
-          disabled={zoom <= MIN_ZOOM}
-          className="viewer-nav-button"
-          aria-label="Zoom out"
-          title="Zoom out"
-        >
-          −
-        </button>
-
-        <span className="viewer-zoom-value">
-          {Math.round(zoom * 100)}%
-        </span>
-
-        <button
-          type="button"
-          onClick={zoomIn}
-          disabled={zoom >= MAX_ZOOM}
-          className="viewer-nav-button"
-          aria-label="Zoom in"
-          title="Zoom in"
-        >
-          +
-        </button>
-
-        <button
-          type="button"
-          onClick={resetView}
-          className="viewer-reset-button"
-        >
-          Reset
-        </button>
-      </div>
+      {/* PDF VIEWER */}
 
       <div
         ref={containerRef}
@@ -917,6 +822,50 @@ function NewspaperViewer({ edition }) {
           {shareMessage}
         </div>
       )}
+
+      {/* ZOOM CONTROLS */}
+
+      <div className="newspaper-toolbar">
+        <div className="viewer-toolbar-label">
+          VIEW CONTROLS
+        </div>
+
+        <button
+          type="button"
+          onClick={zoomOut}
+          disabled={zoom <= MIN_ZOOM}
+          className="viewer-nav-button"
+          aria-label="Zoom out"
+          title="Zoom out"
+        >
+          −
+        </button>
+
+        <span className="viewer-zoom-value">
+          {Math.round(zoom * 100)}%
+        </span>
+
+        <button
+          type="button"
+          onClick={zoomIn}
+          disabled={zoom >= MAX_ZOOM}
+          className="viewer-nav-button"
+          aria-label="Zoom in"
+          title="Zoom in"
+        >
+          +
+        </button>
+
+        <button
+          type="button"
+          onClick={resetView}
+          className="viewer-reset-button"
+        >
+          Reset
+        </button>
+      </div>
+
+      {/* PDF ACTIONS */}
 
       <div className="newspaper-action-bar">
 
@@ -977,6 +926,17 @@ function NewspaperViewer({ edition }) {
 
         <button
           type="button"
+          onClick={downloadNewspaper}
+          className="newspaper-action-button pdf-action"
+          disabled={!pdfUrl}
+          title="Download newspaper"
+        >
+          <span className="newspaper-action-icon">↓</span>
+          <span className="action-label">Download</span>
+        </button>
+
+        <button
+          type="button"
           onClick={openCropEditor}
           className="newspaper-action-button crop-action"
           disabled={!pdfDocument}
@@ -1005,6 +965,59 @@ function NewspaperViewer({ edition }) {
           <span className="action-label">Share</span>
         </button>
       </div>
+
+      {/* SOCIAL MEDIA - BELOW PDF */}
+
+      <div className="newspaper-social-section">
+        <span className="newspaper-social-heading">
+          Share this newspaper
+        </span>
+
+        <div className="newspaper-social-row">
+          {SOCIAL_PLATFORMS.map((platform) => (
+            <button
+              key={platform.name}
+              type="button"
+              className={`newspaper-social-button ${platform.className}`}
+              onClick={() => shareOnPlatform(platform)}
+              aria-label={`Share on ${platform.name}`}
+              title={platform.name}
+            >
+              <span className="social-brand-icon">
+                {platform.icon}
+              </span>
+
+              <span className="social-brand-name">
+                {platform.name}
+              </span>
+            </button>
+          ))}
+
+          <button
+            type="button"
+            className="newspaper-social-button print"
+            onClick={printNewspaper}
+            aria-label="Print newspaper"
+            title="Print"
+          >
+            <span className="social-brand-icon">▣</span>
+            <span className="social-brand-name">Print</span>
+          </button>
+
+          <button
+            type="button"
+            className="newspaper-social-button email"
+            onClick={emailNewspaper}
+            aria-label="Email newspaper"
+            title="Email"
+          >
+            <span className="social-brand-icon">✉</span>
+            <span className="social-brand-name">Email</span>
+          </button>
+        </div>
+      </div>
+
+      {/* SHARE POPUP */}
 
       {shareOpen && (
         <div
