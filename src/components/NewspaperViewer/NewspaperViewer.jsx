@@ -132,7 +132,6 @@ function NewspaperViewer({ edition }) {
     height: 0,
   })
 
-  // Keep the latest zoom available to native touch listeners.
   zoomRef.current = zoom
 
   const editionDate = edition?.date || ""
@@ -309,8 +308,8 @@ function NewspaperViewer({ edition }) {
   // NATIVE TOUCH HANDLING
   //
   // One finger: normal webpage scrolling.
-  // Two fingers: smooth visual pinch preview.
-  // After releasing: PDF is rendered again at final zoom.
+  // Two fingers: smooth pinch preview.
+  // The canvas is pre-rendered for maximum zoom resolution.
   // =========================================================
 
   useEffect(() => {
@@ -374,10 +373,9 @@ function NewspaperViewer({ edition }) {
         Math.max(MIN_ZOOM, newZoom)
       )
 
-      // Store zoom without repeatedly restarting PDF rendering.
       pendingPinchZoomRef.current = clampedZoom
 
-      // Smooth preview using the existing canvas.
+      // Smooth visual preview using the high-resolution canvas.
       const previewScale =
         clampedZoom / touchStartZoomRef.current
 
@@ -401,7 +399,6 @@ function NewspaperViewer({ edition }) {
         canvas.style.transition = "none"
       }
 
-      // Start a new high-quality PDF render after the gesture.
       setZoom(pendingPinchZoomRef.current)
     }
 
@@ -500,7 +497,6 @@ function NewspaperViewer({ edition }) {
       }
 
       try {
-        // Cancel previous rendering.
         if (renderTaskRef.current) {
           try {
             renderTaskRef.current.cancel()
@@ -561,8 +557,14 @@ function NewspaperViewer({ edition }) {
           devicePixelRatio
         )
 
-        // High-resolution rendering scale.
-        let renderScale = visualScale * qualityScale
+        // IMPORTANT:
+        // Prepare the canvas for maximum zoom resolution.
+        // This avoids relying only on an enlarged low-resolution
+        // canvas during two-finger pinch zoom.
+        let renderScale =
+          visualScale *
+          qualityScale *
+          (MAX_ZOOM / zoom)
 
         let renderWidth = pageWidth * renderScale
         let renderHeight = pageHeight * renderScale
@@ -600,7 +602,6 @@ function NewspaperViewer({ edition }) {
           scale: renderScale,
         })
 
-        // Clear pinch preview before drawing the new page.
         canvas.style.transform = "none"
         canvas.style.transformOrigin = "center center"
 
