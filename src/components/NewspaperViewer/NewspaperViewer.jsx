@@ -14,13 +14,18 @@ const PDF_WASM_URL =
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = PDF_WORKER_URL
 
+// Canvas safety limits
 const MAX_RENDER_PIXELS = 24000000
 const MAX_RENDER_WIDTH = 5000
 const MAX_RENDER_HEIGHT = 9000
 
 const MIN_ZOOM = 0.6
 const MAX_ZOOM = 2.5
-const HIGH_QUALITY_SCALE = 2.5
+
+// Minimum quality multiplier for PDF rendering.
+// Device pixel ratio can increase this for sharper screens.
+const MIN_RENDER_SCALE = 2.5
+const MAX_DEVICE_PIXEL_RATIO = 3
 
 const SITE_URL = "https://shubhodayam-bharath.vercel.app"
 
@@ -317,9 +322,8 @@ function NewspaperViewer({ edition }) {
     }
 
     function handleNativeTouchMove(event) {
-      // IMPORTANT:
       // Do not prevent default for one finger.
-      // This allows iPhone webpage scrolling.
+      // This allows normal webpage scrolling.
 
       if (event.touches.length !== 2) return
 
@@ -334,13 +338,12 @@ function NewspaperViewer({ edition }) {
 
       if (!currentDistance) return
 
-      // Prevent browser page zoom only during our two-finger PDF gesture.
+      // Prevent browser page zoom only during our two-finger gesture.
       if (event.cancelable) {
         event.preventDefault()
       }
 
       const ratio = currentDistance / startDistance
-
       const newZoom = touchStartZoomRef.current * ratio
 
       const clampedZoom = Math.min(
@@ -426,7 +429,7 @@ function NewspaperViewer({ edition }) {
     canvas.style.marginTop = `${top}px`
   }
 
-  // RENDER PDF PAGE
+  // RENDER PDF PAGE AT DEVICE-AWARE RESOLUTION
 
   useEffect(() => {
     let cancelled = false
@@ -448,6 +451,7 @@ function NewspaperViewer({ edition }) {
           } catch {
             // Ignore.
           }
+
           renderTaskRef.current = null
         }
 
@@ -485,14 +489,32 @@ function NewspaperViewer({ edition }) {
 
         fitScale = Math.max(fitScale, 0.1)
 
+        // This is the visible size of the PDF page.
         const visualScale = fitScale * zoom
 
-        let renderScale =
-          visualScale * HIGH_QUALITY_SCALE
+        // Read the actual screen pixel density.
+        // This helps render sharper text on high-density screens.
+        const devicePixelRatio = Math.min(
+          MAX_DEVICE_PIXEL_RATIO,
+          Math.max(1, window.devicePixelRatio || 1)
+        )
 
+        // Keep at least the previous 2.5x quality.
+        // Increase rendering resolution when the device needs it.
+        const qualityScale = Math.max(
+          MIN_RENDER_SCALE,
+          devicePixelRatio
+        )
+
+        // The display size and rendering size are separate.
+        // Higher rendering resolution does not enlarge the visible page.
+        let renderScale = visualScale * qualityScale
+
+        // Calculate canvas dimensions before allocating memory.
         let renderWidth = pageWidth * renderScale
         let renderHeight = pageHeight * renderScale
 
+        // Protect mobile devices and browsers from oversized canvases.
         const totalPixels = renderWidth * renderHeight
 
         if (totalPixels > MAX_RENDER_PIXELS) {
@@ -501,13 +523,17 @@ function NewspaperViewer({ edition }) {
           )
 
           renderScale *= reduction
-          renderWidth = pageWidth * renderScale
-          renderHeight = pageHeight * renderScale
         }
+
+        // Enforce maximum canvas width.
+        renderWidth = pageWidth * renderScale
 
         if (renderWidth > MAX_RENDER_WIDTH) {
           renderScale *= MAX_RENDER_WIDTH / renderWidth
         }
+
+        // Enforce maximum canvas height.
+        renderHeight = pageHeight * renderScale
 
         if (renderHeight > MAX_RENDER_HEIGHT) {
           renderScale *= MAX_RENDER_HEIGHT / renderHeight
@@ -521,16 +547,18 @@ function NewspaperViewer({ edition }) {
           scale: renderScale,
         })
 
+        // Allocate a high-resolution canvas.
         canvas.width = Math.max(
           1,
-          Math.floor(renderViewport.width)
+          Math.ceil(renderViewport.width)
         )
 
         canvas.height = Math.max(
           1,
-          Math.floor(renderViewport.height)
+          Math.ceil(renderViewport.height)
         )
 
+        // Keep the visible page at its normal display dimensions.
         canvas.style.width =
           `${displayViewport.width}px`
 
@@ -561,6 +589,15 @@ function NewspaperViewer({ edition }) {
         if (cancelled) return
 
         renderTaskRef.current = null
+
+        console.log("PDF PAGE RENDERED:", {
+          page: currentPage,
+          zoom,
+          devicePixelRatio,
+          renderScale,
+          canvasWidth: canvas.width,
+          canvasHeight: canvas.height,
+        })
 
         requestAnimationFrame(() => {
           if (!cancelled) centerCanvas()
@@ -594,6 +631,7 @@ function NewspaperViewer({ edition }) {
         } catch {
           // Ignore.
         }
+
         renderTaskRef.current = null
       }
     }
@@ -1219,4 +1257,4 @@ function NewspaperViewer({ edition }) {
   )
 }
 
-export default NewspaperViewer
+export default NewspaperViewers
