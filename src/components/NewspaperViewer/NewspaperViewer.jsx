@@ -22,8 +22,7 @@ const MAX_RENDER_HEIGHT = 9000
 const MIN_ZOOM = 0.6
 const MAX_ZOOM = 2.5
 
-// Minimum quality multiplier for PDF rendering.
-// Device pixel ratio can increase this for sharper screens.
+// High-quality PDF rendering
 const MIN_RENDER_SCALE = 2.5
 const MAX_DEVICE_PIXEL_RATIO = 3
 
@@ -109,9 +108,10 @@ function NewspaperViewer({ edition }) {
   const pdfRef = useRef(null)
   const renderTaskRef = useRef(null)
 
-  // Native touch gesture references
+  // Pinch zoom references
   const touchStartDistanceRef = useRef(null)
   const touchStartZoomRef = useRef(1)
+  const pendingPinchZoomRef = useRef(1)
   const zoomRef = useRef(1)
 
   const [pdfDocument, setPdfDocument] = useState(null)
@@ -136,6 +136,7 @@ function NewspaperViewer({ edition }) {
   zoomRef.current = zoom
 
   const editionDate = edition?.date || ""
+
   const editionTitle =
     edition?.title || "SHUBHODAYAM BHARATH"
 
@@ -149,7 +150,9 @@ function NewspaperViewer({ edition }) {
   const shareText =
     `Read the ${displayDate || editionDate} edition of Shubhodayam Bharath.`
 
+  // =========================================================
   // LOAD PDF
+  // =========================================================
 
   useEffect(() => {
     let cancelled = false
@@ -202,6 +205,7 @@ function NewspaperViewer({ edition }) {
           } catch {
             // Ignore cleanup errors.
           }
+
           return
         }
 
@@ -219,6 +223,7 @@ function NewspaperViewer({ edition }) {
 
         setPdfDocument(null)
         setLoading(false)
+
         setError(
           err?.message || "Unable to load the newspaper PDF."
         )
@@ -236,6 +241,7 @@ function NewspaperViewer({ edition }) {
         } catch {
           // Ignore.
         }
+
         renderTaskRef.current = null
       }
 
@@ -245,7 +251,10 @@ function NewspaperViewer({ edition }) {
       if (oldPdf && typeof oldPdf.destroy === "function") {
         try {
           const result = oldPdf.destroy()
-          if (result?.catch) result.catch(() => {})
+
+          if (result?.catch) {
+            result.catch(() => {})
+          }
         } catch {
           // Ignore.
         }
@@ -264,10 +273,13 @@ function NewspaperViewer({ edition }) {
     }
   }, [edition])
 
+  // =========================================================
   // WATCH CONTAINER SIZE
+  // =========================================================
 
   useEffect(() => {
     const element = containerRef.current
+
     if (!element) return
 
     function updateSize() {
@@ -282,6 +294,7 @@ function NewspaperViewer({ edition }) {
     updateSize()
 
     const resizeObserver = new ResizeObserver(updateSize)
+
     resizeObserver.observe(element)
 
     window.addEventListener("resize", updateSize)
@@ -292,12 +305,17 @@ function NewspaperViewer({ edition }) {
     }
   }, [])
 
+  // =========================================================
   // NATIVE TOUCH HANDLING
-  // One finger: browser handles normal webpage scrolling.
-  // Two fingers: custom PDF pinch zoom.
+  //
+  // One finger: normal webpage scrolling.
+  // Two fingers: smooth visual pinch preview.
+  // After releasing: PDF is rendered again at final zoom.
+  // =========================================================
 
   useEffect(() => {
     const element = containerRef.current
+
     if (!element) return
 
     function getTouchDistance(touch1, touch2) {
@@ -308,10 +326,7 @@ function NewspaperViewer({ edition }) {
     }
 
     function handleNativeTouchStart(event) {
-      if (event.touches.length !== 2) {
-        touchStartDistanceRef.current = null
-        return
-      }
+      if (event.touches.length !== 2) return
 
       touchStartDistanceRef.current = getTouchDistance(
         event.touches[0],
@@ -319,12 +334,19 @@ function NewspaperViewer({ edition }) {
       )
 
       touchStartZoomRef.current = zoomRef.current
+      pendingPinchZoomRef.current = zoomRef.current
+
+      const canvas = canvasRef.current
+
+      if (canvas) {
+        canvas.style.transition = "none"
+        canvas.style.transformOrigin = "center center"
+        canvas.style.transform = "scale(1)"
+      }
     }
 
     function handleNativeTouchMove(event) {
-      // Do not prevent default for one finger.
-      // This allows normal webpage scrolling.
-
+      // Preserve normal one-finger webpage scrolling.
       if (event.touches.length !== 2) return
 
       const startDistance = touchStartDistanceRef.current
@@ -338,12 +360,13 @@ function NewspaperViewer({ edition }) {
 
       if (!currentDistance) return
 
-      // Prevent browser page zoom only during our two-finger gesture.
+      // Prevent browser zoom during our two-finger gesture.
       if (event.cancelable) {
         event.preventDefault()
       }
 
       const ratio = currentDistance / startDistance
+
       const newZoom = touchStartZoomRef.current * ratio
 
       const clampedZoom = Math.min(
@@ -351,12 +374,40 @@ function NewspaperViewer({ edition }) {
         Math.max(MIN_ZOOM, newZoom)
       )
 
-      setZoom(clampedZoom)
+      // Store zoom without repeatedly restarting PDF rendering.
+      pendingPinchZoomRef.current = clampedZoom
+
+      // Smooth preview using the existing canvas.
+      const previewScale =
+        clampedZoom / touchStartZoomRef.current
+
+      const canvas = canvasRef.current
+
+      if (canvas) {
+        canvas.style.transformOrigin = "center center"
+        canvas.style.transform = `scale(${previewScale})`
+      }
+    }
+
+    function finishPinchZoom() {
+      if (touchStartDistanceRef.current === null) return
+
+      touchStartDistanceRef.current = null
+
+      const canvas = canvasRef.current
+
+      if (canvas) {
+        canvas.style.transform = "none"
+        canvas.style.transition = "none"
+      }
+
+      // Start a new high-quality PDF render after the gesture.
+      setZoom(pendingPinchZoomRef.current)
     }
 
     function handleNativeTouchEnd(event) {
       if (event.touches.length < 2) {
-        touchStartDistanceRef.current = null
+        finishPinchZoom()
       }
     }
 
@@ -380,7 +431,7 @@ function NewspaperViewer({ edition }) {
 
     element.addEventListener(
       "touchcancel",
-      handleNativeTouchEnd,
+      finishPinchZoom,
       { passive: true }
     )
 
@@ -402,12 +453,14 @@ function NewspaperViewer({ edition }) {
 
       element.removeEventListener(
         "touchcancel",
-        handleNativeTouchEnd
+        finishPinchZoom
       )
     }
   }, [])
 
+  // =========================================================
   // CENTER CANVAS
+  // =========================================================
 
   function centerCanvas() {
     const container = containerRef.current
@@ -429,7 +482,9 @@ function NewspaperViewer({ edition }) {
     canvas.style.marginTop = `${top}px`
   }
 
-  // RENDER PDF PAGE AT DEVICE-AWARE RESOLUTION
+  // =========================================================
+  // RENDER PDF PAGE AT HIGH RESOLUTION
+  // =========================================================
 
   useEffect(() => {
     let cancelled = false
@@ -445,6 +500,7 @@ function NewspaperViewer({ edition }) {
       }
 
       try {
+        // Cancel previous rendering.
         if (renderTaskRef.current) {
           try {
             renderTaskRef.current.cancel()
@@ -459,7 +515,9 @@ function NewspaperViewer({ edition }) {
 
         if (cancelled) return
 
-        const baseViewport = page.getViewport({ scale: 1 })
+        const baseViewport = page.getViewport({
+          scale: 1,
+        })
 
         const pageWidth = baseViewport.width
         const pageHeight = baseViewport.height
@@ -489,32 +547,27 @@ function NewspaperViewer({ edition }) {
 
         fitScale = Math.max(fitScale, 0.1)
 
-        // This is the visible size of the PDF page.
+        // Actual visible page size.
         const visualScale = fitScale * zoom
 
-        // Read the actual screen pixel density.
-        // This helps render sharper text on high-density screens.
+        // Device pixel density.
         const devicePixelRatio = Math.min(
           MAX_DEVICE_PIXEL_RATIO,
           Math.max(1, window.devicePixelRatio || 1)
         )
 
-        // Keep at least the previous 2.5x quality.
-        // Increase rendering resolution when the device needs it.
         const qualityScale = Math.max(
           MIN_RENDER_SCALE,
           devicePixelRatio
         )
 
-        // The display size and rendering size are separate.
-        // Higher rendering resolution does not enlarge the visible page.
+        // High-resolution rendering scale.
         let renderScale = visualScale * qualityScale
 
-        // Calculate canvas dimensions before allocating memory.
         let renderWidth = pageWidth * renderScale
         let renderHeight = pageHeight * renderScale
 
-        // Protect mobile devices and browsers from oversized canvases.
+        // Maximum total canvas pixels.
         const totalPixels = renderWidth * renderHeight
 
         if (totalPixels > MAX_RENDER_PIXELS) {
@@ -525,14 +578,14 @@ function NewspaperViewer({ edition }) {
           renderScale *= reduction
         }
 
-        // Enforce maximum canvas width.
+        // Maximum canvas width.
         renderWidth = pageWidth * renderScale
 
         if (renderWidth > MAX_RENDER_WIDTH) {
           renderScale *= MAX_RENDER_WIDTH / renderWidth
         }
 
-        // Enforce maximum canvas height.
+        // Maximum canvas height.
         renderHeight = pageHeight * renderScale
 
         if (renderHeight > MAX_RENDER_HEIGHT) {
@@ -547,7 +600,11 @@ function NewspaperViewer({ edition }) {
           scale: renderScale,
         })
 
-        // Allocate a high-resolution canvas.
+        // Clear pinch preview before drawing the new page.
+        canvas.style.transform = "none"
+        canvas.style.transformOrigin = "center center"
+
+        // High-resolution canvas dimensions.
         canvas.width = Math.max(
           1,
           Math.ceil(renderViewport.width)
@@ -558,7 +615,7 @@ function NewspaperViewer({ edition }) {
           Math.ceil(renderViewport.height)
         )
 
-        // Keep the visible page at its normal display dimensions.
+        // Actual visible dimensions.
         canvas.style.width =
           `${displayViewport.width}px`
 
@@ -574,7 +631,13 @@ function NewspaperViewer({ edition }) {
         }
 
         context.fillStyle = "#ffffff"
-        context.fillRect(0, 0, canvas.width, canvas.height)
+
+        context.fillRect(
+          0,
+          0,
+          canvas.width,
+          canvas.height
+        )
 
         const renderTask = page.render({
           canvasContext: context,
@@ -600,7 +663,9 @@ function NewspaperViewer({ edition }) {
         })
 
         requestAnimationFrame(() => {
-          if (!cancelled) centerCanvas()
+          if (!cancelled) {
+            centerCanvas()
+          }
         })
       } catch (err) {
         if (
@@ -644,7 +709,9 @@ function NewspaperViewer({ edition }) {
     containerSize.height,
   ])
 
+  // =========================================================
   // PAGE NAVIGATION
+  // =========================================================
 
   function previousPage() {
     setCurrentPage((page) => Math.max(1, page - 1))
@@ -666,7 +733,9 @@ function NewspaperViewer({ edition }) {
     }
   }
 
+  // =========================================================
   // KEYBOARD NAVIGATION
+  // =========================================================
 
   useEffect(() => {
     function handleKeyDown(event) {
@@ -693,17 +762,25 @@ function NewspaperViewer({ edition }) {
     }
   }, [cropOpen, shareOpen, totalPages])
 
+  // =========================================================
   // ZOOM CONTROLS
+  // =========================================================
 
   function zoomOut() {
     setZoom((value) =>
-      Math.max(MIN_ZOOM, Number((value - 0.1).toFixed(2)))
+      Math.max(
+        MIN_ZOOM,
+        Number((value - 0.1).toFixed(2))
+      )
     )
   }
 
   function zoomIn() {
     setZoom((value) =>
-      Math.min(MAX_ZOOM, Number((value + 0.1).toFixed(2)))
+      Math.min(
+        MAX_ZOOM,
+        Number((value + 0.1).toFixed(2))
+      )
     )
   }
 
@@ -714,25 +791,37 @@ function NewspaperViewer({ edition }) {
     requestAnimationFrame(centerCanvas)
   }
 
+  // =========================================================
   // CROP EDITOR
+  // =========================================================
 
   function openCropEditor() {
-    if (pdfDocument) setCropOpen(true)
+    if (pdfDocument) {
+      setCropOpen(true)
+    }
   }
 
   function closeCropEditor() {
     setCropOpen(false)
   }
 
+  // =========================================================
   // OPEN PDF
+  // =========================================================
 
   function openNewspaperPdf() {
     if (!pdfUrl) return
 
-    window.open(pdfUrl, "_blank", "noopener,noreferrer")
+    window.open(
+      pdfUrl,
+      "_blank",
+      "noopener,noreferrer"
+    )
   }
 
+  // =========================================================
   // DOWNLOAD PDF
+  // =========================================================
 
   function downloadNewspaper() {
     if (!pdfUrl) return
@@ -740,8 +829,10 @@ function NewspaperViewer({ edition }) {
     const link = document.createElement("a")
 
     link.href = pdfUrl
+
     link.download =
       `${editionDate}-shubhodayam-bharath.pdf`
+
     link.target = "_blank"
     link.rel = "noopener noreferrer"
 
@@ -750,15 +841,23 @@ function NewspaperViewer({ edition }) {
     document.body.removeChild(link)
   }
 
+  // =========================================================
   // PRINT NEWSPAPER
+  // =========================================================
 
   function printNewspaper() {
     if (!pdfUrl) return
 
-    window.open(pdfUrl, "_blank", "noopener,noreferrer")
+    window.open(
+      pdfUrl,
+      "_blank",
+      "noopener,noreferrer"
+    )
   }
 
+  // =========================================================
   // EMAIL NEWSPAPER
+  // =========================================================
 
   function emailNewspaper() {
     const subject = encodeURIComponent(
@@ -773,10 +872,15 @@ function NewspaperViewer({ edition }) {
       `mailto:?subject=${subject}&body=${body}`
   }
 
+  // =========================================================
   // SOCIAL SHARING
+  // =========================================================
 
   function shareOnPlatform(platform) {
-    const platformUrl = platform.url(shareUrl, shareText)
+    const platformUrl = platform.url(
+      shareUrl,
+      shareText
+    )
 
     window.open(
       platformUrl,
@@ -785,25 +889,39 @@ function NewspaperViewer({ edition }) {
     )
   }
 
+  // =========================================================
   // COPY NEWSPAPER LINK
+  // =========================================================
 
   async function copyNewspaperLink() {
     try {
       if (navigator.clipboard?.writeText) {
         await navigator.clipboard.writeText(shareUrl)
+
         setShareMessage("Newspaper link copied!")
 
-        setTimeout(() => setShareMessage(""), 2500)
+        setTimeout(() => {
+          setShareMessage("")
+        }, 2500)
       } else {
-        window.prompt("Copy newspaper link:", shareUrl)
+        window.prompt(
+          "Copy newspaper link:",
+          shareUrl
+        )
       }
     } catch (err) {
       console.error("COPY LINK ERROR:", err)
-      window.prompt("Copy newspaper link:", shareUrl)
+
+      window.prompt(
+        "Copy newspaper link:",
+        shareUrl
+      )
     }
   }
 
+  // =========================================================
   // OPEN SHARE POPUP
+  // =========================================================
 
   function openSharePopup() {
     try {
@@ -828,7 +946,9 @@ function NewspaperViewer({ edition }) {
     setShareOpen(false)
   }
 
+  // =========================================================
   // LOADING
+  // =========================================================
 
   if (loading) {
     return (
@@ -842,14 +962,18 @@ function NewspaperViewer({ edition }) {
     )
   }
 
+  // =========================================================
   // ERROR
+  // =========================================================
 
   if (error) {
     return (
       <section className="newspaper-viewer">
         <div className="newspaper-viewer-error">
           <div className="newspaper-error-icon">!</div>
+
           <h3>Unable to load newspaper</h3>
+
           <p>{error}</p>
 
           <button
@@ -864,7 +988,9 @@ function NewspaperViewer({ edition }) {
     )
   }
 
+  // =========================================================
   // CROP EDITOR
+  // =========================================================
 
   if (cropOpen) {
     return (
@@ -878,7 +1004,9 @@ function NewspaperViewer({ edition }) {
     )
   }
 
+  // =========================================================
   // MAIN VIEWER
+  // =========================================================
 
   return (
     <section className="newspaper-viewer">
@@ -1140,6 +1268,7 @@ function NewspaperViewer({ edition }) {
                 <h2 id="newspaper-share-title">
                   Share Newspaper
                 </h2>
+
                 <p>Shubhodayam Bharath</p>
               </div>
 
@@ -1167,7 +1296,11 @@ function NewspaperViewer({ edition }) {
 
               <div className="share-preview-details">
                 <h3>{editionTitle}</h3>
-                <p>Edition: {displayDate || editionDate}</p>
+
+                <p>
+                  Edition: {displayDate || editionDate}
+                </p>
+
                 <span>{totalPages} Pages</span>
               </div>
             </div>
@@ -1257,4 +1390,4 @@ function NewspaperViewer({ edition }) {
   )
 }
 
-export default NewspaperViewers
+export default NewspaperViewer
