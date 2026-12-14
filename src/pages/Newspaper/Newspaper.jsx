@@ -3,7 +3,10 @@ import { Link, useParams } from "react-router-dom"
 
 import Header from "../../components/Header"
 import NewspaperViewer from "../../components/NewspaperViewer/NewspaperViewer"
+import PageFooter from "../../components/PageFooter"
+
 import { supabase } from "../../lib/supabase"
+import "./Newspaper.css"
 
 const SITE_URL = "https://shubhodayam-bharath.vercel.app"
 const SITE_NAME = "Shubhodayam Bharath"
@@ -14,6 +17,8 @@ function Newspaper() {
   const [edition, setEdition] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState("")
+
+  // LOAD NEWSPAPER EDITION
 
   useEffect(() => {
     let cancelled = false
@@ -37,7 +42,9 @@ function Newspaper() {
         if (error) throw error
 
         if (!data) {
-          throw new Error("This newspaper edition is not available.")
+          throw new Error(
+            "This newspaper edition is not available."
+          )
         }
 
         let pdfUrl = data.pdf_url || ""
@@ -92,12 +99,14 @@ function Newspaper() {
   // SEO METADATA
 
   useEffect(() => {
-    const title = `${SITE_NAME} – Newspaper Edition ${date || ""}`
+    const title =
+      `${SITE_NAME} – Newspaper Edition ${date || ""}`
 
     const description =
       `Read the ${date || ""} edition of Shubhodayam Bharath Telugu and English daily newspaper online.`
 
-    const pageUrl = `${SITE_URL}/newspaper/${date || ""}`
+    const pageUrl =
+      `${SITE_URL}/newspaper/${date || ""}`
 
     document.title = title
 
@@ -144,6 +153,8 @@ function Newspaper() {
     }
   }, [date])
 
+  // PAGE
+
   return (
     <>
       <Header />
@@ -164,10 +175,24 @@ function Newspaper() {
             </Link>
           </div>
         ) : edition ? (
-          <NewspaperViewer edition={edition} />
+          <>
+            <NewspaperViewer edition={edition} />
+
+            {/* WANTED REPORTERS POSTER */}
+
+            <section className="newspaper-reporters-section">
+              <img
+                src="/wanted-reporters.jpg"
+                alt="Wanted Reporters - Shubhodayam Bharath"
+                loading="lazy"
+              />
+            </section>
+          </>
         ) : null}
 
       </main>
+
+      <PageFooter />
     </>
   )
 }
