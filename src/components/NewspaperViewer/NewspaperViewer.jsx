@@ -34,12 +34,7 @@ function getPdfUrl(edition) {
     return edition.pdf_path
   }
 
-  return (
-    edition.pdf_url ||
-    edition.pdfUrl ||
-    edition.url ||
-    ""
-  )
+  return edition.pdf_url || edition.pdfUrl || edition.url || ""
 }
 
 function formatEditionDate(date) {
@@ -109,8 +104,10 @@ function NewspaperViewer({ edition }) {
   const pdfRef = useRef(null)
   const renderTaskRef = useRef(null)
 
+  // Native touch gesture references
   const touchStartDistanceRef = useRef(null)
   const touchStartZoomRef = useRef(1)
+  const zoomRef = useRef(1)
 
   const [pdfDocument, setPdfDocument] = useState(null)
   const [loading, setLoading] = useState(true)
@@ -129,6 +126,9 @@ function NewspaperViewer({ edition }) {
     width: 0,
     height: 0,
   })
+
+  // Keep the latest zoom available to native touch listeners.
+  zoomRef.current = zoom
 
   const editionDate = edition?.date || ""
   const editionTitle =
@@ -177,8 +177,7 @@ function NewspaperViewer({ edition }) {
 
         console.log("NEWSPAPER PDF URL:", url)
 
-        pdfjsLib.GlobalWorkerOptions.workerSrc =
-          PDF_WORKER_URL
+        pdfjsLib.GlobalWorkerOptions.workerSrc = PDF_WORKER_URL
 
         loadingTask = pdfjsLib.getDocument({
           url,
@@ -288,6 +287,123 @@ function NewspaperViewer({ edition }) {
     }
   }, [])
 
+  // NATIVE TOUCH HANDLING
+  // One finger: browser handles normal webpage scrolling.
+  // Two fingers: custom PDF pinch zoom.
+
+  useEffect(() => {
+    const element = containerRef.current
+    if (!element) return
+
+    function getTouchDistance(touch1, touch2) {
+      const dx = touch1.clientX - touch2.clientX
+      const dy = touch1.clientY - touch2.clientY
+
+      return Math.sqrt(dx * dx + dy * dy)
+    }
+
+    function handleNativeTouchStart(event) {
+      if (event.touches.length !== 2) {
+        touchStartDistanceRef.current = null
+        return
+      }
+
+      touchStartDistanceRef.current = getTouchDistance(
+        event.touches[0],
+        event.touches[1]
+      )
+
+      touchStartZoomRef.current = zoomRef.current
+    }
+
+    function handleNativeTouchMove(event) {
+      // IMPORTANT:
+      // Do not prevent default for one finger.
+      // This allows iPhone webpage scrolling.
+
+      if (event.touches.length !== 2) return
+
+      const startDistance = touchStartDistanceRef.current
+
+      if (!startDistance) return
+
+      const currentDistance = getTouchDistance(
+        event.touches[0],
+        event.touches[1]
+      )
+
+      if (!currentDistance) return
+
+      // Prevent browser page zoom only during our two-finger PDF gesture.
+      if (event.cancelable) {
+        event.preventDefault()
+      }
+
+      const ratio = currentDistance / startDistance
+
+      const newZoom = touchStartZoomRef.current * ratio
+
+      const clampedZoom = Math.min(
+        MAX_ZOOM,
+        Math.max(MIN_ZOOM, newZoom)
+      )
+
+      setZoom(clampedZoom)
+    }
+
+    function handleNativeTouchEnd(event) {
+      if (event.touches.length < 2) {
+        touchStartDistanceRef.current = null
+      }
+    }
+
+    element.addEventListener(
+      "touchstart",
+      handleNativeTouchStart,
+      { passive: true }
+    )
+
+    element.addEventListener(
+      "touchmove",
+      handleNativeTouchMove,
+      { passive: false }
+    )
+
+    element.addEventListener(
+      "touchend",
+      handleNativeTouchEnd,
+      { passive: true }
+    )
+
+    element.addEventListener(
+      "touchcancel",
+      handleNativeTouchEnd,
+      { passive: true }
+    )
+
+    return () => {
+      element.removeEventListener(
+        "touchstart",
+        handleNativeTouchStart
+      )
+
+      element.removeEventListener(
+        "touchmove",
+        handleNativeTouchMove
+      )
+
+      element.removeEventListener(
+        "touchend",
+        handleNativeTouchEnd
+      )
+
+      element.removeEventListener(
+        "touchcancel",
+        handleNativeTouchEnd
+      )
+    }
+  }, [])
+
   // CENTER CANVAS
 
   function centerCanvas() {
@@ -336,6 +452,7 @@ function NewspaperViewer({ edition }) {
         }
 
         const page = await pdf.getPage(currentPage)
+
         if (cancelled) return
 
         const baseViewport = page.getViewport({ scale: 1 })
@@ -538,53 +655,6 @@ function NewspaperViewer({ edition }) {
     }
   }, [cropOpen, shareOpen, totalPages])
 
-  // TOUCH PINCH ZOOM
-
-  function getTouchDistance(touch1, touch2) {
-    const dx = touch1.clientX - touch2.clientX
-    const dy = touch1.clientY - touch2.clientY
-
-    return Math.sqrt(dx * dx + dy * dy)
-  }
-
-  function handleTouchStart(event) {
-    if (event.touches.length !== 2) return
-
-    touchStartDistanceRef.current =
-      getTouchDistance(event.touches[0], event.touches[1])
-
-    touchStartZoomRef.current = zoom
-  }
-
-  function handleTouchMove(event) {
-    if (event.touches.length !== 2) return
-
-    const startDistance = touchStartDistanceRef.current
-    if (!startDistance) return
-
-    const currentDistance = getTouchDistance(
-      event.touches[0],
-      event.touches[1]
-    )
-
-    if (!currentDistance) return
-
-    const ratio = currentDistance / startDistance
-    const newZoom = touchStartZoomRef.current * ratio
-
-    const clampedZoom = Math.min(
-      MAX_ZOOM,
-      Math.max(MIN_ZOOM, newZoom)
-    )
-
-    setZoom(clampedZoom)
-    event.preventDefault()
-  }
-
-  function handleTouchEnd() {
-    touchStartDistanceRef.current = null
-  }
-
   // ZOOM CONTROLS
 
   function zoomOut() {
@@ -780,10 +850,6 @@ function NewspaperViewer({ edition }) {
       <div
         ref={containerRef}
         className="newspaper-pdf-container"
-        onTouchStart={handleTouchStart}
-        onTouchMove={handleTouchMove}
-        onTouchEnd={handleTouchEnd}
-        onTouchCancel={handleTouchEnd}
       >
         <canvas
           ref={canvasRef}
@@ -966,7 +1032,7 @@ function NewspaperViewer({ edition }) {
         </button>
       </div>
 
-      {/* SOCIAL MEDIA - BELOW PDF */}
+      {/* SOCIAL MEDIA */}
 
       <div className="newspaper-social-section">
         <span className="newspaper-social-heading">

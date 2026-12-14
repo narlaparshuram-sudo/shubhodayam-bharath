@@ -853,7 +853,7 @@
     font-size: 11px;
   }
 
-  /* MOBILE PDF - NORMAL WEBPAGE SCROLLING */
+  /* MOBILE PDF - ALLOW NATIVE WEBPAGE SCROLLING */
 
   .newspaper-pdf-container {
     position: relative;
@@ -866,9 +866,12 @@
     border: none;
     border-radius: 0;
     box-shadow: none;
-    -webkit-overflow-scrolling: touch;
+
+    -webkit-overflow-scrolling: auto;
     overscroll-behavior: auto;
-    touch-action: pan-y;
+
+    /* Critical: allow native one-finger page scrolling. */
+    touch-action: auto !important;
   }
 
   .newspaper-pdf-canvas {
@@ -878,6 +881,9 @@
     margin-left: auto;
     margin-right: auto;
     background: #ffffff;
+
+    /* Do not capture one-finger browser scrolling. */
+    touch-action: auto !important;
   }
 
   .newspaper-paper-nav {
